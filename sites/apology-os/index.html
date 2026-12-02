@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>對不起</title><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"AD";src:url(../../shared/AttunelyDisplay.ttf) format("truetype");font-weight:200 900;font-display:block;unicode-range:U+0020-007E}
+:root{--ink:#141414;--face:#E9E7E1;--lo:#8E8C86;--lite:#F7F6F2;--mute:#5f5d58;--pink:#FF4F9A;--pinkHi:#FF9AC6;--pinkLo:#B92A66;--co:#1F2BFF;--coHi:#8189FF;--coLo:#0E15A0;--acid:#EEFF2D;--orange:#FF8200;
+ --zh:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--disp:"AD",-apple-system,"PingFang TC",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;
+ --kn:clamp(96px,14vh,132px);--spring:cubic-bezier(.3,1.6,.5,1);
+ --cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='34' viewBox='0 0 13 17'%3E%3Cpath d='M1 1V14L4.2 11L6.3 15.8L8.4 14.9L6.4 10.2H10.6Z' fill='white' stroke='%23141414' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2,default}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font:16px/1.5 var(--zh);-webkit-font-smoothing:antialiased;overflow:hidden;cursor:var(--cur)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:var(--cur);-webkit-user-select:none;user-select:none}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.screen{position:relative;width:min(100vw,var(--colw,440px));height:100%;max-height:960px;overflow:hidden;background:#0b0b10}
+@media (min-width:600px){.screen{height:calc(100% - 36px);border-radius:24px;box-shadow:0 0 0 1.5px var(--ink),0 30px 80px -24px rgba(0,0,0,.4)}}
+.screen[data-mood=sad]{--wall:var(--co);--acc:var(--pink);--accHi:var(--pinkHi);--accLo:var(--pinkLo)}
+.screen[data-mood=happy]{--wall:var(--pink);--acc:var(--co);--accHi:var(--coHi);--accLo:var(--coLo)}
+.crt{position:absolute;inset:0;transform-origin:50% 50%}
+.desk{position:absolute;inset:0 0 56px 0;background:var(--wall)}
+/* ---------- bevels ---------- */
+.win,.b98,.x,.task .start{box-shadow:inset -2px -2px 0 var(--ink),inset 2px 2px 0 #fff,inset -4px -4px 0 var(--lo),inset 4px 4px 0 var(--lite)}
+.sunk{box-shadow:inset 2px 2px 0 var(--lo),inset -2px -2px 0 #fff,inset 4px 4px 0 var(--ink),inset -4px -4px 0 var(--lite)}
+/* ---------- windows ---------- */
+.zone{position:absolute;left:0;right:0;top:0;bottom:calc(var(--kn) * .92 + 18px);padding:16px 14px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.win{position:relative;background:var(--face);padding:5px;width:100%;max-width:412px;align-self:center;flex:none;transform-origin:50% 40%;
+ box-shadow:inset -2px -2px 0 var(--ink),inset 2px 2px 0 #fff,inset -4px -4px 0 var(--lo),inset 4px 4px 0 var(--lite),0 26px 50px -18px rgba(4,6,50,.6)}
+.tb{height:40px;background:var(--acc);color:#fff;display:flex;align-items:center;gap:8px;padding:0 5px 0 12px}
+.tt{flex:1;min-width:0;font:800 18px/1 var(--zh);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{width:32px;height:28px;flex:none;background:var(--face);position:relative}
+.x::before,.x::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2.6px;margin:-1.3px 0 0 -7px;background:var(--ink);transform:rotate(45deg)}
+.x::after{transform:rotate(-45deg)}
+.x:active{box-shadow:inset 2px 2px 0 var(--lo),inset -2px -2px 0 #fff,inset 4px 4px 0 var(--ink)}
+.wb{padding:20px 18px 18px}
+.win.in{animation:winIn .5s var(--spring) both}
+@keyframes winIn{0%{opacity:0;transform:scale(.78) translateY(24px)}55%{opacity:1;transform:scale(1.03)}100%{transform:none}}
+.win.out{animation:winOut .26s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes winOut{to{opacity:0;transform:scale(.86)}}
+.win.min{animation:winMin .42s cubic-bezier(.5,0,.7,.4) forwards;transform-origin:0 100%}
+@keyframes winMin{to{opacity:0;transform:translate(-20px,240px) scale(.12)}}
+.win.hung .wb{opacity:.38;filter:grayscale(1)}
+.win.hung .tb{background:#9a98a0}
+/* ---------- buttons ---------- */
+.b98{height:64px;padding:0 20px;background:var(--face);color:var(--ink);font:800 23px/1 var(--zh);letter-spacing:.03em;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;white-space:nowrap;
+ transition:transform .34s var(--spring),opacity .3s}
+.b98 span{display:inline-block}
+.b98:active:not(:disabled){transform:scale(.95);transition-duration:.08s;box-shadow:inset 2px 2px 0 var(--ink),inset -2px -2px 0 #fff,inset 4px 4px 0 var(--lo)}
+.b98:active:not(:disabled) span{transform:translate(1px,1px)}
+.b98.pri{background:var(--acc);color:#fff;box-shadow:inset -2px -2px 0 var(--ink),inset 2px 2px 0 var(--accHi),inset -4px -4px 0 var(--accLo),inset 4px 4px 0 var(--accHi)}
+.b98.pri:active{box-shadow:inset 2px 2px 0 var(--ink),inset 4px 4px 0 var(--accLo)!important}
+.b98:disabled{color:#a5a39d;text-shadow:1.5px 1.5px 0 #fff;cursor:var(--cur)}
+.b98.big{height:74px;font-size:27px}
+.row{display:flex;gap:10px;margin-top:18px}
+.row .b98{flex:1}
+.pre{opacity:0;pointer-events:none}
+.show{animation:up .55s var(--spring) both}
+@keyframes up{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+/* ---------- type ---------- */
+.kick{font:700 16px/1 var(--zh);color:var(--mute);letter-spacing:.08em;margin:0 0 10px}
+.kick b{font-family:var(--disp);font-weight:700;color:var(--ink)}
+h1,h2,h3{margin:0;font-family:var(--zh);color:var(--ink);text-wrap:balance}
+.lead,.quote,.pop p{text-wrap:pretty}
+h1{font-weight:900;font-size:clamp(42px,6.6vh,56px);line-height:1.08;letter-spacing:-.01em}
+h2{font-weight:900;font-size:clamp(28px,4.2vh,34px);line-height:1.2}
+h3{font-weight:900;font-size:26px;line-height:1.28}
+.lead{margin:10px 0 0;font-size:21px;line-height:1.55;color:#34332f;font-weight:500;min-height:1.55em}
+.caret::after{content:"";display:inline-block;width:3px;height:1em;margin-left:3px;vertical-align:-.12em;background:var(--ink);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ch{display:inline-block;animation:rise .6s var(--spring) both}
+@keyframes rise{from{opacity:0;transform:translateY(.6em) scale(.5)}to{opacity:1;transform:none}}
+/* ---------- intro ---------- */
+.slot{width:clamp(120px,19vh,160px);aspect-ratio:158.85/145.57;margin:4px auto 10px}
+.w-intro h2{text-align:center;min-height:1.2em}
+.w-intro .lead{text-align:center;min-height:3.1em}
+.w-intro .b98{margin-top:18px}
+/* ---------- freeze + error ---------- */
+.stut{margin:2px 0;font:900 clamp(34px,5.4vh,44px)/1.2 var(--zh);min-height:1.2em}
+.hangnote{margin:8px 0 0;font:600 18px/1.4 var(--zh);color:var(--mute)}
+.err{display:flex;gap:14px;align-items:flex-start}
+.err svg{width:54px;height:54px;flex:none;margin-top:2px}
+.err p{margin:8px 0 0;font-size:20px;line-height:1.5;color:#34332f}
+/* ---------- wizard ---------- */
+.bar{height:38px;padding:5px;background:#fff;display:flex;gap:3px;margin-top:16px}
+.bar i{flex:1;background:var(--acc);transform:scaleY(0);transform-origin:50% 100%;transition:transform .35s var(--spring)}
+.bar i.on{transform:none}
+.bar i.stall{animation:stall .9s steps(1) infinite}
+@keyframes stall{50%{opacity:.25}}
+.scanf{margin:12px 0 0;font:600 17px/1.4 var(--mono);color:var(--mute);min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pct{font:800 clamp(56px,9vh,76px)/1 var(--disp);letter-spacing:0;margin-top:6px;padding-left:4px}
+.pct small{font-size:.42em;color:var(--mute);margin-left:4px}
+.stat{margin:12px 0 0;font:700 20px/1.45 var(--zh);color:#34332f;min-height:1.45em}
+.chk{display:flex;align-items:center;gap:14px;padding:13px 2px;font:700 21px/1.35 var(--zh);border-bottom:1.5px solid #CFCDC6}
+.chk:first-of-type{border-top:1.5px solid #CFCDC6}
+.box{width:32px;height:32px;flex:none;background:#fff;position:relative}
+.box svg{position:absolute;inset:3px;width:26px;height:26px;overflow:visible}
+.box path{fill:none;stroke:var(--acc);stroke-width:4.4;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:32;stroke-dashoffset:32;transition:stroke-dashoffset .3s ease-out}
+.chk.on .box path{stroke-dashoffset:0}
+.chk.on .box{animation:tick .45s var(--spring)}
+@keyframes tick{40%{transform:scale(1.3)}}
+.found{margin:14px 0 0;font:700 20px/1.4 var(--zh)}
+.quote{margin:16px 0 0;font:700 22px/1.55 var(--zh);color:#34332f}
+.sig{margin:4px 0 0;text-align:right;font:600 19px/1.4 var(--zh);color:var(--mute)}
+.ask .b98{padding:0 14px}.ask .b98.pri{flex:1.5}
+.slide{animation:slide .45s cubic-bezier(.2,1,.3,1) both}
+@keyframes slide{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+/* ---------- the "no" cascade ---------- */
+.pop{position:absolute;max-width:none;align-self:auto;display:flex;flex-direction:column}
+.pop .wb{flex:1;display:flex;flex-direction:column;padding:18px 18px 16px}
+.pop h3{font-size:clamp(24px,3.6vh,28px)}
+.pop p{margin:6px 0 12px;font:600 19px/1.4 var(--zh);color:var(--mute)}
+.pop .row{margin-top:auto}
+.pop.in{animation:popIn .42s cubic-bezier(.25,1.7,.45,1) both}
+@keyframes popIn{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.05)}100%{transform:none}}
+.pop.final .b98{height:78px;font-size:30px}
+.pulse{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.win.shake{animation:wshake .36s linear}
+@keyframes wshake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+/* ---------- happy ---------- */
+.w-yay .wb{text-align:center}
+.w-yay h1{font-size:clamp(56px,9vh,76px);margin:6px 0 4px;white-space:nowrap}
+.w-yay .lead{margin-top:6px}
+.okrow{display:flex;justify-content:center;gap:10px;align-items:center;margin:14px auto 0;font:700 18px/1 var(--zh);color:var(--mute)}
+.okrow i{width:22px;height:22px;background:var(--acc);display:block;position:relative}
+.okrow i::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.w-yay .b98{margin-top:22px}
+/* ---------- compensation ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.opt{height:clamp(64px,9vh,78px);flex-direction:column;gap:5px;font-size:24px}
+.opt small{font:700 14px/1 var(--zh);letter-spacing:.1em;height:0;opacity:0;overflow:hidden;transition:opacity .2s}
+.opt.on{background:var(--acc);color:#fff;box-shadow:inset 2px 2px 0 var(--ink),inset 4px 4px 0 var(--accLo),inset -2px -2px 0 var(--accHi)!important}
+.opt.on small{height:auto;opacity:1}
+.opt.hit{animation:hit .45s var(--spring)}
+@keyframes hit{0%{transform:scale(.9)}50%{transform:scale(1.07)}100%{transform:none}}
+.opt.nope{animation:wshake .3s linear}
+.logged{margin:14px 0 0;font:700 18px/1.4 var(--zh);color:var(--mute);min-height:1.4em;text-align:center}
+.logged b{color:var(--ink)}
+.w-comp .b98.go{margin-top:12px}
+/* ---------- receipt ---------- */
+.printer{height:10px;background:var(--ink);margin:2px 0 0;box-shadow:inset 0 -3px 0 #3a3a40}
+.feed{overflow:hidden;padding:0 10px}
+.paper{background:#fff;padding:14px 16px 26px;font:600 18.5px/1.42 var(--zh);color:var(--ink);
+ clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px))}
+.paper.print{animation:print 1.5s steps(14) both}
+@keyframes print{from{transform:translateY(-100%)}to{transform:none}}
+.paper h3{text-align:center;font-size:24px}
+.paper .no{text-align:center;font:600 15px/1.4 var(--mono);color:var(--mute);margin-top:2px;letter-spacing:.04em}
+.paper hr{border:0;border-top:2px dashed #bdbbb4;margin:8px 0}
+.paper .it{display:grid;grid-template-columns:1fr auto 5.2em;gap:10px;align-items:baseline}
+.paper .it .q{font-family:var(--mono);font-size:16px;color:var(--mute)}
+.paper .it .w{text-align:right}
+.paper .tot{display:flex;justify-content:space-between;font-weight:900;font-size:21px}
+.paper .msg{margin:2px 0 0;font-weight:700}
+.paper .by{text-align:right;color:var(--mute);margin-top:2px}
+.paper .ai{margin-top:6px;font:600 14px/1.3 var(--mono);color:var(--mute);text-align:center;letter-spacing:.06em}
+.w-rcpt .wb{padding-top:14px}.w-rcpt .b98{margin-top:12px}
+/* ---------- assistant ---------- */
+.assist{position:absolute;left:12px;right:14px;bottom:8px;display:flex;align-items:flex-end;gap:12px;pointer-events:none}
+.kn{width:var(--kn);flex:none;transform-origin:0 0;position:relative;z-index:6;pointer-events:auto}
+.kb,.kbob{transform-origin:50% 100%}
+.kbob{animation:bob 2.8s ease-in-out infinite}
+.kn svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-5px) scale(1.015,.985)}}
+.kn.sob .kbob{animation:sob .5s ease-in-out infinite}
+@keyframes sob{0%,100%{transform:none}50%{transform:translateY(2px) scale(1.03,.96)}}
+.kn.cheer .kbob{animation:cheer .55s cubic-bezier(.3,1.4,.5,1) infinite}
+@keyframes cheer{0%,100%{transform:none}30%{transform:scale(1.1,.88)}60%{transform:translateY(-30px) scale(.94,1.08)}}
+.bal{position:relative;background:#FFFCE2;border:1.5px solid var(--ink);border-radius:14px;padding:11px 15px;font:800 19px/1.38 var(--zh);color:var(--ink);margin-bottom:calc(var(--kn) * .3);max-width:280px;opacity:0;transform-origin:0 100%;white-space:pre-line}
+.bal::before{content:"";position:absolute;left:-9.5px;bottom:18px;width:16px;height:16px;background:#FFFCE2;border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+.bal.on{opacity:1}
+.bal.pop{animation:bal .42s var(--spring)}
+@keyframes bal{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+/* knot faces (CSS-driven parts of the cast svg) */
+.knot .e-arc,.knot .e-star,.knot .e-o,.knot .mo,.knot .tw,.knot .blush,.knot .m-orig{opacity:0}
+.knot .e-moon{opacity:1}
+.knot .e-moon,.knot .eye-in,.knot .flame,.knot .flk,.knot .tw{transform-box:fill-box;transform-origin:50% 50%}
+.knot .e-moon{transition:transform .3s var(--spring)}
+.knot .e-arc,.knot .e-star,.knot .e-o,.knot .mo,.knot .tw,.knot .blush,.knot .e-moon{transition:opacity .16s}
+.knot .eye-in{transition:transform .07s}
+.knot.blink .eye-in{transform:scaleY(.12)}
+.knot[data-face=neutral] .mo-smile{opacity:1}
+.knot[data-face=happy] .e-moon,.knot[data-face=star] .e-moon,.knot[data-face=surprised] .e-moon,.knot[data-face=plead] .e-moon{opacity:0}
+.knot[data-face=happy] .e-arc{opacity:1}
+.knot[data-face=star] .e-star{opacity:1}
+.knot[data-face=happy] .mo-open,.knot[data-face=star] .mo-open,.knot[data-face=happy] .blush,.knot[data-face=star] .blush,.knot[data-face=plead] .blush{opacity:1}
+.knot[data-face=surprised] .e-o,.knot[data-face=plead] .e-o{opacity:1}
+.knot[data-face=surprised] .mo-o{opacity:1}
+.knot[data-face=plead] .mo-frown{opacity:1}
+.knot[data-face=sad] .mo-frown,.knot[data-face=cry] .mo-wob{opacity:1}
+.knot[data-face=sad] .tw,.knot[data-face=cry] .tw{opacity:1}
+.knot[data-face=sad] .eL .e-moon,.knot[data-face=cry] .eL .e-moon{transform:rotate(-20deg)}
+.knot[data-face=sad] .eR .e-moon,.knot[data-face=cry] .eR .e-moon{transform:rotate(20deg)}
+.knot[data-face=cry] .tw{animation:tear .8s ease-in infinite}
+.knot[data-face=cry] .tw2{animation-delay:.4s}
+@keyframes tear{0%{transform:translateY(-2px);opacity:0}25%{opacity:1}100%{transform:translateY(16px) scale(.8);opacity:0}}
+.knot .flame{transform-origin:50% 100%;transition:transform .5s var(--spring)}
+.knot .flk{transform-origin:50% 100%;animation:flick .9s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:none}50%{transform:scale(.9,1.1)}}
+.knot[data-face=sad] .flame,.knot[data-face=cry] .flame{transform:scale(.55)}
+.knot[data-face=plead] .flame{transform:scale(.8)}
+.knot[data-face=happy] .flame,.knot[data-face=star] .flame{transform:scale(1.25)}
+/* ---------- taskbar ---------- */
+.task{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--face);border-top:1.5px solid var(--ink);box-shadow:inset 0 2px 0 #fff;display:flex;align-items:center;gap:10px;padding:0 8px}
+.task .start{height:40px;padding:0 12px 0 8px;background:var(--face);display:flex;align-items:center;gap:7px;font:900 18px/1 var(--zh);flex:none;transition:transform .3s var(--spring)}
+.task .start:active{transform:scale(.94)}
+.task .start .mk{width:30px}
+.task .start .mk svg{width:100%;height:auto;display:block;overflow:visible}
+.made{flex:1;text-align:right;font:600 10.5px/1 var(--mono);letter-spacing:.16em;color:var(--mute);white-space:nowrap}
+.made b{color:var(--ink)}
+.clock{height:40px;padding:0 12px;display:flex;align-items:center;font:700 17px/1 var(--mono);flex:none;background:var(--face)}
+/* ---------- boot ---------- */
+.boot{position:absolute;inset:0;background:#0b0b10;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;z-index:20;text-align:center;padding:0 30px}
+.boot.on{display:flex}
+.boot.fade{animation:fade .5s ease-in forwards}
+@keyframes fade{to{opacity:0}}
+.boot .bk{width:150px}
+.boot .bk svg{width:100%;height:auto;display:block;overflow:visible}
+.boot .word{margin-top:22px;font:800 54px/1 var(--disp);letter-spacing:-.02em}
+.boot .word span{color:var(--pink)}
+.boot .bsub{margin-top:12px;font:700 20px/1.3 var(--zh);color:#c9c8d2;letter-spacing:.08em}
+.boot .btrack{margin-top:34px;width:220px;height:22px;border:2px solid #4a4a58;padding:3px;overflow:hidden;position:relative}
+.boot .btrack b{position:absolute;top:3px;bottom:3px;width:56px;display:flex;gap:4px;animation:chase 1.3s linear infinite}
+.boot .btrack b i{flex:1;background:var(--pink)}
+.boot[data-mood=happy] .btrack b i{background:var(--acid)}
+@keyframes chase{from{transform:translateX(-60px)}to{transform:translateX(226px)}}
+.boot .bstat{margin-top:18px;font:600 18px/1.4 var(--zh);color:#c9c8d2;min-height:1.4em}
+.crt.off{animation:crtOff .42s cubic-bezier(.6,0,.9,.4) forwards}
+@keyframes crtOff{0%{transform:none}60%{transform:scale(1,.006)}100%{transform:scale(0,.006)}}
+.crt.on{animation:crtOn .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes crtOn{0%{transform:scale(0,.006)}40%{transform:scale(1,.006)}100%{transform:none}}
+/* ---------- fx ---------- */
+.emo{position:fixed;left:0;top:0;pointer-events:none;z-index:40;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;will-change:transform,opacity}
+.wipe{position:fixed;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;pointer-events:none;z-index:30;animation:wipe .8s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes wipe{0%{transform:scale(0);opacity:.95}50%{opacity:.9}100%{transform:scale(70);opacity:0}}
+html.still *,html.still *::before,html.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+@media (max-height:760px){.wb{padding:16px 16px 14px}.lead{font-size:20px}.chk{padding:10px 2px;font-size:20px}.quote{margin-top:10px}}
+</style></head>
+<body>
+<div class="stage"><div class="screen" id="screen" data-mood="sad"><div class="crt" id="crt">
+  <div class="desk" id="desk">
+    <div class="zone" id="zone"></div>
+    <div class="assist"><div class="kn" id="kn"><div class="kb"><div class="kbob"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-77.52 -142.14 158.85 145.57" width="240" height="219.95" style="display:block;overflow:visible"><defs><linearGradient id="holo-knot1" gradientUnits="userSpaceOnUse" x1="-60" y1="-70" x2="60" y2="70"><stop offset="0" stop-color="#ffb8e0"/><stop offset="0.2" stop-color="#b5dcff"/><stop offset="0.4" stop-color="#bdf5cf"/><stop offset="0.6" stop-color="#ffe98f"/><stop offset="0.8" stop-color="#d3b8ff"/><stop offset="1" stop-color="#ffb8e0"/></linearGradient></defs><g transform="translate(4 5)" fill="#141414" stroke="#141414" stroke-linejoin="round"><g transform="matrix(0.99 0 0 1.01 0.02 -97.79)"><path d="M0 2C-10 2-12-8-7-15C-4-19-2-23-1-28C3-24 4-20 5-17C8-13 12-8 11-3C10 1 5 2 0 2Z" stroke-width="12" transform="scale(1.25)"/></g><g transform="matrix(0.99 0 0 1.01 0.01 -63.5)"><path d="M-69.22 10.2C-65.64 8.13 -55.03 2.52 -47.76 -2.19C-40.5 -6.9 -33.76 -13.14 -25.63 -18.05C-17.49 -22.95 -5.76 -27.01 1.07 -31.6C7.9 -36.19 9.79 -41.43 15.35 -45.6C20.9 -49.76 27.54 -55.86 34.41 -56.6C41.29 -57.34 51.78 -54.54 56.58 -50.03C61.39 -45.52 62.83 -39.31 63.24 -29.54C63.64 -19.78 63.26 -2.82 59.01 8.58C54.76 19.98 47.6 31.55 37.71 38.86C27.82 46.16 12.28 52.46 -0.32 52.41C-12.93 52.36 -28.24 45.79 -37.93 38.58C-47.62 31.36 -54.09 20.39 -58.45 9.14C-62.82 -2.11 -64.64 -18.28 -64.12 -28.91C-63.61 -39.54 -60.25 -49.59 -55.38 -54.63C-50.52 -59.68 -41.35 -59.83 -34.94 -59.17C-28.53 -58.51 -22.85 -55.51 -16.9 -50.66C-10.96 -45.81 -6.02 -35.76 0.73 -30.06C7.48 -24.36 15.41 -20.81 23.62 -16.46C31.82 -12.1 42.37 -8.68 49.94 -3.93C57.51 0.82 65.83 9.39 69.01 12.05" stroke-width="12"/></g></g><g fill="#fff" stroke="#fff" stroke-linejoin="round"><g transform="matrix(0.99 0 0 1.01 0.02 -97.79)"><path d="M0 2C-10 2-12-8-7-15C-4-19-2-23-1-28C3-24 4-20 5-17C8-13 12-8 11-3C10 1 5 2 0 2Z" stroke-width="12" transform="scale(1.25)"/></g><g transform="matrix(0.99 0 0 1.01 0.01 -63.5)"><path d="M-69.22 10.2C-65.64 8.13 -55.03 2.52 -47.76 -2.19C-40.5 -6.9 -33.76 -13.14 -25.63 -18.05C-17.49 -22.95 -5.76 -27.01 1.07 -31.6C7.9 -36.19 9.79 -41.43 15.35 -45.6C20.9 -49.76 27.54 -55.86 34.41 -56.6C41.29 -57.34 51.78 -54.54 56.58 -50.03C61.39 -45.52 62.83 -39.31 63.24 -29.54C63.64 -19.78 63.26 -2.82 59.01 8.58C54.76 19.98 47.6 31.55 37.71 38.86C27.82 46.16 12.28 52.46 -0.32 52.41C-12.93 52.36 -28.24 45.79 -37.93 38.58C-47.62 31.36 -54.09 20.39 -58.45 9.14C-62.82 -2.11 -64.64 -18.28 -64.12 -28.91C-63.61 -39.54 -60.25 -49.59 -55.38 -54.63C-50.52 -59.68 -41.35 -59.83 -34.94 -59.17C-28.53 -58.51 -22.85 -55.51 -16.9 -50.66C-10.96 -45.81 -6.02 -35.76 0.73 -30.06C7.48 -24.36 15.41 -20.81 23.62 -16.46C31.82 -12.1 42.37 -8.68 49.94 -3.93C57.51 0.82 65.83 9.39 69.01 12.05" stroke-width="12"/></g></g><g transform="matrix(0.99 0 0 1.01 0.02 -97.79)"><g transform="skewX(4.88) scale(1.01 0.96)"><path d="M0 2C-10 2-12-8-7-15C-4-19-2-23-1-28C3-24 4-20 5-17C8-13 12-8 11-3C10 1 5 2 0 2Z" transform="scale(1.25)" fill="#FF8200" stroke="#141414" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 1C-5 1-6-4-3-8C-1-11 0-13 0-16C3-12 6-8 5-4C4 0 2 1 0 1Z" transform="scale(1.25)" fill="#EEFF2D"/></g></g><g transform="matrix(0.99 0 0 1.01 0.01 -63.5)"><path d="M-69.22 10.2C-65.64 8.13 -55.03 2.52 -47.76 -2.19C-40.5 -6.9 -33.76 -13.14 -25.63 -18.05C-17.49 -22.95 -5.76 -27.01 1.07 -31.6C7.9 -36.19 9.79 -41.43 15.35 -45.6C20.9 -49.76 27.54 -55.86 34.41 -56.6C41.29 -57.34 51.78 -54.54 56.58 -50.03C61.39 -45.52 62.83 -39.31 63.24 -29.54C63.64 -19.78 63.26 -2.82 59.01 8.58C54.76 19.98 47.6 31.55 37.71 38.86C27.82 46.16 12.28 52.46 -0.32 52.41C-12.93 52.36 -28.24 45.79 -37.93 38.58C-47.62 31.36 -54.09 20.39 -58.45 9.14C-62.82 -2.11 -64.64 -18.28 -64.12 -28.91C-63.61 -39.54 -60.25 -49.59 -55.38 -54.63C-50.52 -59.68 -41.35 -59.83 -34.94 -59.17C-28.53 -58.51 -22.85 -55.51 -16.9 -50.66C-10.96 -45.81 -6.02 -35.76 0.73 -30.06C7.48 -24.36 15.41 -20.81 23.62 -16.46C31.82 -12.1 42.37 -8.68 49.94 -3.93C57.51 0.82 65.83 9.39 69.01 12.05" fill="#fff" stroke="#FF4F9A" stroke-width="9.9" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="matrix(0.99 0 0 1.01 1.36 -49.78)"><g transform="translate(-19.04 0)"><g opacity="1"><g transform="translate(1.18 -0.25)"><path d="M-4.47 -4.38A6.26 6.26 0 1 0 4.47 -4.38Z" fill="#FF4F9A"/><path d="M-7.82 -4.38H7.82" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round"/></g></g><path d="M-5.32 2.19Q0 -5.63 5.32 2.19" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><path d="M0 -8.13C0.33 -2.6 2.6 -0.33 8.13 0C2.6 0.33 0.33 2.6 0 8.13C-0.33 2.6 -2.6 0.33 -8.13 0C-2.6 -0.33 -0.33 -2.6 0 -8.13Z" fill="#EEFF2D" stroke="#141414" stroke-width="2" stroke-linejoin="round" opacity="0" transform="scale(1) rotate(88)"/></g><g transform="translate(19.04 0)"><g opacity="1"><g transform="translate(1.18 -0.25)"><path d="M-4.47 -4.38A6.26 6.26 0 1 0 4.47 -4.38Z" fill="#FF4F9A"/><path d="M-7.82 -4.38H7.82" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round"/></g></g><path d="M-5.32 2.19Q0 -5.63 5.32 2.19" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><path d="M0 -8.13C0.33 -2.6 2.6 -0.33 8.13 0C2.6 0.33 0.33 2.6 0 8.13C-0.33 2.6 -2.6 0.33 -8.13 0C-2.6 -0.33 -0.33 -2.6 0 -8.13Z" fill="#EEFF2D" stroke="#141414" stroke-width="2" stroke-linejoin="round" opacity="0" transform="scale(1.03) rotate(88)"/></g><path d="M-8.16 24.2Q5.44 27.24 19.04 16.6Q5.44 27.24 -8.16 24.2Z" fill="#FF4F9A" stroke="#FF4F9A" stroke-width="8.91" stroke-linejoin="round" stroke-linecap="round" fill-opacity="0"/><path d="M0 -10C4.5 -2 6.5 1 6.5 4.5A6.5 6.5 0 0 1 -6.5 4.5C-6.5 1 -4.5 -2 0 -10Z" fill="#99edff" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" opacity="0" transform="translate(-22.79 5) scale(0.6)"/><path d="M0 -10C4.5 -2 6.5 1 6.5 4.5A6.5 6.5 0 0 1 -6.5 4.5C-6.5 1 -4.5 -2 0 -10Z" fill="#99edff" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" opacity="0" transform="translate(22.79 5) scale(0.6)"/></g></svg></div></div></div><div class="bal" id="bal"></div></div>
+  </div>
+  <div class="task"><button class="start" id="start"><span class="mk"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-77.52 -142.14 158.85 145.57" width="240" height="219.95" style="display:block;overflow:visible"><defs><linearGradient id="holo-knot1" gradientUnits="userSpaceOnUse" x1="-60" y1="-70" x2="60" y2="70"><stop offset="0" stop-color="#ffb8e0"/><stop offset="0.2" stop-color="#b5dcff"/><stop offset="0.4" stop-color="#bdf5cf"/><stop offset="0.6" stop-color="#ffe98f"/><stop offset="0.8" stop-color="#d3b8ff"/><stop offset="1" stop-color="#ffb8e0"/></linearGradient></defs><g transform="translate(4 5)" fill="#141414" stroke="#141414" stroke-linejoin="round"><g transform="matrix(0.99 0 0 1.01 0.02 -97.79)"><path d="M0 2C-10 2-12-8-7-15C-4-19-2-23-1-28C3-24 4-20 5-17C8-13 12-8 11-3C10 1 5 2 0 2Z" stroke-width="12" transform="scale(1.25)"/></g><g transform="matrix(0.99 0 0 1.01 0.01 -63.5)"><path d="M-69.22 10.2C-65.64 8.13 -55.03 2.52 -47.76 -2.19C-40.5 -6.9 -33.76 -13.14 -25.63 -18.05C-17.49 -22.95 -5.76 -27.01 1.07 -31.6C7.9 -36.19 9.79 -41.43 15.35 -45.6C20.9 -49.76 27.54 -55.86 34.41 -56.6C41.29 -57.34 51.78 -54.54 56.58 -50.03C61.39 -45.52 62.83 -39.31 63.24 -29.54C63.64 -19.78 63.26 -2.82 59.01 8.58C54.76 19.98 47.6 31.55 37.71 38.86C27.82 46.16 12.28 52.46 -0.32 52.41C-12.93 52.36 -28.24 45.79 -37.93 38.58C-47.62 31.36 -54.09 20.39 -58.45 9.14C-62.82 -2.11 -64.64 -18.28 -64.12 -28.91C-63.61 -39.54 -60.25 -49.59 -55.38 -54.63C-50.52 -59.68 -41.35 -59.83 -34.94 -59.17C-28.53 -58.51 -22.85 -55.51 -16.9 -50.66C-10.96 -45.81 -6.02 -35.76 0.73 -30.06C7.48 -24.36 15.41 -20.81 23.62 -16.46C31.82 -12.1 42.37 -8.68 49.94 -3.93C57.51 0.82 65.83 9.39 69.01 12.05" stroke-width="12"/></g></g><g fill="#fff" stroke="#fff" stroke-linejoin="round"><g transform="matrix(0.99 0 0 1.01 0.02 -97.79)"><path d="M0 2C-10 2-12-8-7-15C-4-19-2-23-1-28C3-24 4-20 5-17C8-13 12-8 11-3C10 1 5 2 0 2Z" stroke-width="12" transform="scale(1.25)"/></g><g transform="matrix(0.99 0 0 1.01 0.01 -63.5)"><path d="M-69.22 10.2C-65.64 8.13 -55.03 2.52 -47.76 -2.19C-40.5 -6.9 -33.76 -13.14 -25.63 -18.05C-17.49 -22.95 -5.76 -27.01 1.07 -31.6C7.9 -36.19 9.79 -41.43 15.35 -45.6C20.9 -49.76 27.54 -55.86 34.41 -56.6C41.29 -57.34 51.78 -54.54 56.58 -50.03C61.39 -45.52 62.83 -39.31 63.24 -29.54C63.64 -19.78 63.26 -2.82 59.01 8.58C54.76 19.98 47.6 31.55 37.71 38.86C27.82 46.16 12.28 52.46 -0.32 52.41C-12.93 52.36 -28.24 45.79 -37.93 38.58C-47.62 31.36 -54.09 20.39 -58.45 9.14C-62.82 -2.11 -64.64 -18.28 -64.12 -28.91C-63.61 -39.54 -60.25 -49.59 -55.38 -54.63C-50.52 -59.68 -41.35 -59.83 -34.94 -59.17C-28.53 -58.51 -22.85 -55.51 -16.9 -50.66C-10.96 -45.81 -6.02 -35.76 0.73 -30.06C7.48 -24.36 15.41 -20.81 23.62 -16.46C31.82 -12.1 42.37 -8.68 49.94 -3.93C57.51 0.82 65.83 9.39 69.01 12.05" stroke-width="12"/></g></g><g transform="matrix(0.99 0 0 1.01 0.02 -97.79)"><g transform="skewX(4.88) scale(1.01 0.96)"><path d="M0 2C-10 2-12-8-7-15C-4-19-2-23-1-28C3-24 4-20 5-17C8-13 12-8 11-3C10 1 5 2 0 2Z" transform="scale(1.25)" fill="#FF8200" stroke="#141414" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 1C-5 1-6-4-3-8C-1-11 0-13 0-16C3-12 6-8 5-4C4 0 2 1 0 1Z" transform="scale(1.25)" fill="#EEFF2D"/></g></g><g transform="matrix(0.99 0 0 1.01 0.01 -63.5)"><path d="M-69.22 10.2C-65.64 8.13 -55.03 2.52 -47.76 -2.19C-40.5 -6.9 -33.76 -13.14 -25.63 -18.05C-17.49 -22.95 -5.76 -27.01 1.07 -31.6C7.9 -36.19 9.79 -41.43 15.35 -45.6C20.9 -49.76 27.54 -55.86 34.41 -56.6C41.29 -57.34 51.78 -54.54 56.58 -50.03C61.39 -45.52 62.83 -39.31 63.24 -29.54C63.64 -19.78 63.26 -2.82 59.01 8.58C54.76 19.98 47.6 31.55 37.71 38.86C27.82 46.16 12.28 52.46 -0.32 52.41C-12.93 52.36 -28.24 45.79 -37.93 38.58C-47.62 31.36 -54.09 20.39 -58.45 9.14C-62.82 -2.11 -64.64 -18.28 -64.12 -28.91C-63.61 -39.54 -60.25 -49.59 -55.38 -54.63C-50.52 -59.68 -41.35 -59.83 -34.94 -59.17C-28.53 -58.51 -22.85 -55.51 -16.9 -50.66C-10.96 -45.81 -6.02 -35.76 0.73 -30.06C7.48 -24.36 15.41 -20.81 23.62 -16.46C31.82 -12.1 42.37 -8.68 49.94 -3.93C57.51 0.82 65.83 9.39 69.01 12.05" fill="#fff" stroke="#FF4F9A" stroke-width="9.9" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="matrix(0.99 0 0 1.01 1.36 -49.78)"><g transform="translate(-19.04 0)"><g opacity="1"><g transform="translate(1.18 -0.25)"><path d="M-4.47 -4.38A6.26 6.26 0 1 0 4.47 -4.38Z" fill="#FF4F9A"/><path d="M-7.82 -4.38H7.82" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round"/></g></g><path d="M-5.32 2.19Q0 -5.63 5.32 2.19" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><path d="M0 -8.13C0.33 -2.6 2.6 -0.33 8.13 0C2.6 0.33 0.33 2.6 0 8.13C-0.33 2.6 -2.6 0.33 -8.13 0C-2.6 -0.33 -0.33 -2.6 0 -8.13Z" fill="#EEFF2D" stroke="#141414" stroke-width="2" stroke-linejoin="round" opacity="0" transform="scale(1) rotate(88)"/></g><g transform="translate(19.04 0)"><g opacity="1"><g transform="translate(1.18 -0.25)"><path d="M-4.47 -4.38A6.26 6.26 0 1 0 4.47 -4.38Z" fill="#FF4F9A"/><path d="M-7.82 -4.38H7.82" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round"/></g></g><path d="M-5.32 2.19Q0 -5.63 5.32 2.19" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><path d="M0 -8.13C0.33 -2.6 2.6 -0.33 8.13 0C2.6 0.33 0.33 2.6 0 8.13C-0.33 2.6 -2.6 0.33 -8.13 0C-2.6 -0.33 -0.33 -2.6 0 -8.13Z" fill="#EEFF2D" stroke="#141414" stroke-width="2" stroke-linejoin="round" opacity="0" transform="scale(1.03) rotate(88)"/></g><path d="M-8.16 24.2Q5.44 27.24 19.04 16.6Q5.44 27.24 -8.16 24.2Z" fill="#FF4F9A" stroke="#FF4F9A" stroke-width="8.91" stroke-linejoin="round" stroke-linecap="round" fill-opacity="0"/><path d="M0 -10C4.5 -2 6.5 1 6.5 4.5A6.5 6.5 0 0 1 -6.5 4.5C-6.5 1 -4.5 -2 0 -10Z" fill="#99edff" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" opacity="0" transform="translate(-22.79 5) scale(0.6)"/><path d="M0 -10C4.5 -2 6.5 1 6.5 4.5A6.5 6.5 0 0 1 -6.5 4.5C-6.5 1 -4.5 -2 0 -10Z" fill="#99edff" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" opacity="0" transform="translate(22.79 5) scale(0.6)"/></g></svg></span>開始</button><div class="made">MADE WITH <b>ATTUNELY</b></div><div class="clock sunk" id="clock">23:47</div></div>
+  <div class="boot" id="boot"><div class="bk"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-77.52 -142.14 158.85 145.57" width="240" height="219.95" style="display:block;overflow:visible"><defs><linearGradient id="holo-knot1" gradientUnits="userSpaceOnUse" x1="-60" y1="-70" x2="60" y2="70"><stop offset="0" stop-color="#ffb8e0"/><stop offset="0.2" stop-color="#b5dcff"/><stop offset="0.4" stop-color="#bdf5cf"/><stop offset="0.6" stop-color="#ffe98f"/><stop offset="0.8" stop-color="#d3b8ff"/><stop offset="1" stop-color="#ffb8e0"/></linearGradient></defs><g transform="translate(4 5)" fill="#141414" stroke="#141414" stroke-linejoin="round"><g transform="matrix(0.99 0 0 1.01 0.02 -97.79)"><path d="M0 2C-10 2-12-8-7-15C-4-19-2-23-1-28C3-24 4-20 5-17C8-13 12-8 11-3C10 1 5 2 0 2Z" stroke-width="12" transform="scale(1.25)"/></g><g transform="matrix(0.99 0 0 1.01 0.01 -63.5)"><path d="M-69.22 10.2C-65.64 8.13 -55.03 2.52 -47.76 -2.19C-40.5 -6.9 -33.76 -13.14 -25.63 -18.05C-17.49 -22.95 -5.76 -27.01 1.07 -31.6C7.9 -36.19 9.79 -41.43 15.35 -45.6C20.9 -49.76 27.54 -55.86 34.41 -56.6C41.29 -57.34 51.78 -54.54 56.58 -50.03C61.39 -45.52 62.83 -39.31 63.24 -29.54C63.64 -19.78 63.26 -2.82 59.01 8.58C54.76 19.98 47.6 31.55 37.71 38.86C27.82 46.16 12.28 52.46 -0.32 52.41C-12.93 52.36 -28.24 45.79 -37.93 38.58C-47.62 31.36 -54.09 20.39 -58.45 9.14C-62.82 -2.11 -64.64 -18.28 -64.12 -28.91C-63.61 -39.54 -60.25 -49.59 -55.38 -54.63C-50.52 -59.68 -41.35 -59.83 -34.94 -59.17C-28.53 -58.51 -22.85 -55.51 -16.9 -50.66C-10.96 -45.81 -6.02 -35.76 0.73 -30.06C7.48 -24.36 15.41 -20.81 23.62 -16.46C31.82 -12.1 42.37 -8.68 49.94 -3.93C57.51 0.82 65.83 9.39 69.01 12.05" stroke-width="12"/></g></g><g fill="#fff" stroke="#fff" stroke-linejoin="round"><g transform="matrix(0.99 0 0 1.01 0.02 -97.79)"><path d="M0 2C-10 2-12-8-7-15C-4-19-2-23-1-28C3-24 4-20 5-17C8-13 12-8 11-3C10 1 5 2 0 2Z" stroke-width="12" transform="scale(1.25)"/></g><g transform="matrix(0.99 0 0 1.01 0.01 -63.5)"><path d="M-69.22 10.2C-65.64 8.13 -55.03 2.52 -47.76 -2.19C-40.5 -6.9 -33.76 -13.14 -25.63 -18.05C-17.49 -22.95 -5.76 -27.01 1.07 -31.6C7.9 -36.19 9.79 -41.43 15.35 -45.6C20.9 -49.76 27.54 -55.86 34.41 -56.6C41.29 -57.34 51.78 -54.54 56.58 -50.03C61.39 -45.52 62.83 -39.31 63.24 -29.54C63.64 -19.78 63.26 -2.82 59.01 8.58C54.76 19.98 47.6 31.55 37.71 38.86C27.82 46.16 12.28 52.46 -0.32 52.41C-12.93 52.36 -28.24 45.79 -37.93 38.58C-47.62 31.36 -54.09 20.39 -58.45 9.14C-62.82 -2.11 -64.64 -18.28 -64.12 -28.91C-63.61 -39.54 -60.25 -49.59 -55.38 -54.63C-50.52 -59.68 -41.35 -59.83 -34.94 -59.17C-28.53 -58.51 -22.85 -55.51 -16.9 -50.66C-10.96 -45.81 -6.02 -35.76 0.73 -30.06C7.48 -24.36 15.41 -20.81 23.62 -16.46C31.82 -12.1 42.37 -8.68 49.94 -3.93C57.51 0.82 65.83 9.39 69.01 12.05" stroke-width="12"/></g></g><g transform="matrix(0.99 0 0 1.01 0.02 -97.79)"><g transform="skewX(4.88) scale(1.01 0.96)"><path d="M0 2C-10 2-12-8-7-15C-4-19-2-23-1-28C3-24 4-20 5-17C8-13 12-8 11-3C10 1 5 2 0 2Z" transform="scale(1.25)" fill="#FF8200" stroke="#141414" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 1C-5 1-6-4-3-8C-1-11 0-13 0-16C3-12 6-8 5-4C4 0 2 1 0 1Z" transform="scale(1.25)" fill="#EEFF2D"/></g></g><g transform="matrix(0.99 0 0 1.01 0.01 -63.5)"><path d="M-69.22 10.2C-65.64 8.13 -55.03 2.52 -47.76 -2.19C-40.5 -6.9 -33.76 -13.14 -25.63 -18.05C-17.49 -22.95 -5.76 -27.01 1.07 -31.6C7.9 -36.19 9.79 -41.43 15.35 -45.6C20.9 -49.76 27.54 -55.86 34.41 -56.6C41.29 -57.34 51.78 -54.54 56.58 -50.03C61.39 -45.52 62.83 -39.31 63.24 -29.54C63.64 -19.78 63.26 -2.82 59.01 8.58C54.76 19.98 47.6 31.55 37.71 38.86C27.82 46.16 12.28 52.46 -0.32 52.41C-12.93 52.36 -28.24 45.79 -37.93 38.58C-47.62 31.36 -54.09 20.39 -58.45 9.14C-62.82 -2.11 -64.64 -18.28 -64.12 -28.91C-63.61 -39.54 -60.25 -49.59 -55.38 -54.63C-50.52 -59.68 -41.35 -59.83 -34.94 -59.17C-28.53 -58.51 -22.85 -55.51 -16.9 -50.66C-10.96 -45.81 -6.02 -35.76 0.73 -30.06C7.48 -24.36 15.41 -20.81 23.62 -16.46C31.82 -12.1 42.37 -8.68 49.94 -3.93C57.51 0.82 65.83 9.39 69.01 12.05" fill="#fff" stroke="#FF4F9A" stroke-width="9.9" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="matrix(0.99 0 0 1.01 1.36 -49.78)"><g transform="translate(-19.04 0)"><g opacity="1"><g transform="translate(1.18 -0.25)"><path d="M-4.47 -4.38A6.26 6.26 0 1 0 4.47 -4.38Z" fill="#FF4F9A"/><path d="M-7.82 -4.38H7.82" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round"/></g></g><path d="M-5.32 2.19Q0 -5.63 5.32 2.19" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><path d="M0 -8.13C0.33 -2.6 2.6 -0.33 8.13 0C2.6 0.33 0.33 2.6 0 8.13C-0.33 2.6 -2.6 0.33 -8.13 0C-2.6 -0.33 -0.33 -2.6 0 -8.13Z" fill="#EEFF2D" stroke="#141414" stroke-width="2" stroke-linejoin="round" opacity="0" transform="scale(1) rotate(88)"/></g><g transform="translate(19.04 0)"><g opacity="1"><g transform="translate(1.18 -0.25)"><path d="M-4.47 -4.38A6.26 6.26 0 1 0 4.47 -4.38Z" fill="#FF4F9A"/><path d="M-7.82 -4.38H7.82" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round"/></g></g><path d="M-5.32 2.19Q0 -5.63 5.32 2.19" fill="none" stroke="#FF4F9A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><path d="M0 -8.13C0.33 -2.6 2.6 -0.33 8.13 0C2.6 0.33 0.33 2.6 0 8.13C-0.33 2.6 -2.6 0.33 -8.13 0C-2.6 -0.33 -0.33 -2.6 0 -8.13Z" fill="#EEFF2D" stroke="#141414" stroke-width="2" stroke-linejoin="round" opacity="0" transform="scale(1.03) rotate(88)"/></g><path d="M-8.16 24.2Q5.44 27.24 19.04 16.6Q5.44 27.24 -8.16 24.2Z" fill="#FF4F9A" stroke="#FF4F9A" stroke-width="8.91" stroke-linejoin="round" stroke-linecap="round" fill-opacity="0"/><path d="M0 -10C4.5 -2 6.5 1 6.5 4.5A6.5 6.5 0 0 1 -6.5 4.5C-6.5 1 -4.5 -2 0 -10Z" fill="#99edff" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" opacity="0" transform="translate(-22.79 5) scale(0.6)"/><path d="M0 -10C4.5 -2 6.5 1 6.5 4.5A6.5 6.5 0 0 1 -6.5 4.5C-6.5 1 -4.5 -2 0 -10Z" fill="#99edff" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" opacity="0" transform="translate(22.79 5) scale(0.6)"/></g></svg></div><div class="word">Sorry<span>98</span></div><div class="bsub" id="bsub">道歉專用作業系統</div><div class="btrack"><b><i></i><i></i><i></i></b></div><div class="bstat" id="bstat"></div></div>
+</div></div></div>
+<script>
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search), DEMO = Q.get('demo'), STILL = Q.has('still');
+if (STILL) document.documentElement.classList.add('still');
+if (Q.get('w')) document.documentElement.style.setProperty('--colw', Q.get('w') + 'px');   // test hook: force the column width
+let FAST = !!DEMO, reached = !DEMO;
+const wait = ms => FAST ? Promise.resolve() : new Promise(r => setTimeout(r, ms));   // demo set-up runs as microtasks: deterministic
+const rnd = (a, b) => a + Math.random() * (b - a);
+const live = () => reached && !STILL;
+async function mark(name) { if (!reached && name === DEMO) { reached = true; FAST = false; await new Promise(r => setTimeout(r, 30)); } }
+// resolves with the index of the clicked element; before a demo target is reached it answers on its own
+function tap(els, auto = 0) {
+  if (!reached) return Promise.resolve(typeof auto === 'function' ? auto() : auto);
+  return new Promise(res => { const hs = els.map((el, i) => { const h = () => { els.forEach((e, j) => e.removeEventListener('click', hs[j])); res(i); }; el.addEventListener('click', h); return h; }); });
+}
+const screen = $('#screen'), crt = $('#crt'), desk = $('#desk'), zone = $('#zone'), bal = $('#bal'), kn = $('#kn'), boot = $('#boot');
+
+// ---------- the knot: CSS-driven faces over the cast svg ----------
+const NS = 'http://www.w3.org/2000/svg';
+const mk = (tag, at, parent, first) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) first ? parent.insertBefore(e, parent.firstChild) : parent.appendChild(e); return e; };
+const wrap = (el, cls) => { const g = document.createElementNS(NS, 'g'); g.setAttribute('class', cls); el.parentNode.insertBefore(g, el); g.appendChild(el); return g; };
+function rig(svg) {
+  svg.classList.add('knot'); svg.querySelector('title')?.remove();
+  svg.querySelectorAll('g[transform="matrix(0.99 0 0 1.01 0.02 -97.79)"]').forEach(g => { const f = wrap(g, 'flame'); wrap(g, 'flk'); });
+  const face = svg.querySelector('g[transform="matrix(0.99 0 0 1.01 1.36 -49.78)"]');
+  ['translate(-19.04 0)', 'translate(19.04 0)'].forEach((t, i) => {
+    const eg = face.querySelector(`:scope > g[transform="${t}"]`); eg.classList.add(i ? 'eR' : 'eL');
+    const [moon, arc, star] = [...eg.children];
+    moon.classList.add('e-moon'); arc.classList.add('e-arc'); star.classList.add('e-star');
+    const o = mk('g', { class: 'e-o' }, eg);
+    mk('circle', { cx: 1.18, cy: -.6, r: 7, fill: '#FF4F9A' }, o); mk('circle', { cx: 3.4, cy: -3, r: 2.3, fill: '#fff' }, o); mk('circle', { cx: -.6, cy: 1.8, r: 1.1, fill: '#fff' }, o);
+    const inner = mk('g', { class: 'eye-in' }, eg, true); [moon, arc, star, o].forEach(c => inner.appendChild(c));
+  });
+  const kids = [...face.children], mouth = kids.find(c => c.tagName === 'path' && (c.getAttribute('d') || '').startsWith('M-8.16'));
+  mouth.classList.add('m-orig');
+  const tears = kids.filter(c => c.getAttribute('fill') === '#99edff');
+  tears.forEach((t, i) => { t.removeAttribute('opacity'); const w = wrap(t, 'tw' + (i ? ' tw2' : '')); });
+  const S = { fill: 'none', stroke: '#FF4F9A', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  mk('path', { ...S, class: 'mo mo-smile', d: 'M-7 18Q2 26 11 18' }, face);
+  mk('path', { class: 'mo mo-open', d: 'M-8 16.5Q2 18 12 16.5Q11 30 2 30Q-7 30 -8 16.5Z', fill: '#FF4F9A', stroke: '#FF4F9A', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, face);
+  mk('path', { ...S, class: 'mo mo-frown', d: 'M-5 24.5Q2 18 9 24.5' }, face);
+  mk('path', { ...S, class: 'mo mo-wob', 'stroke-width': 4.2, d: 'M-8 23.5Q-5 19.5 -2 23.5Q1 27.5 4 23.5Q7 19.5 10 23.5' }, face);
+  mk('ellipse', { class: 'mo mo-o', cx: 2, cy: 22, rx: 4.2, ry: 5.2, fill: '#FF4F9A' }, face);
+  mk('ellipse', { class: 'blush', cx: -27, cy: 11, rx: 6.5, ry: 3.6, fill: '#FF4F9A', opacity: .35 }, face);
+  mk('ellipse', { class: 'blush', cx: 30, cy: 11, rx: 6.5, ry: 3.6, fill: '#FF4F9A', opacity: .35 }, face);
+  svg.dataset.face = 'neutral';
+  if (!STILL) (async function life() { for (;;) { await new Promise(r => setTimeout(r, rnd(1800, 4200))); svg.classList.add('blink'); await new Promise(r => setTimeout(r, 110)); svg.classList.remove('blink'); } })();
+  return svg;
+}
+const [K, KS, KB] = [...document.querySelectorAll('svg')].map(rig);
+KS.dataset.face = 'happy'; KB.dataset.face = 'plead';
+const face = f => { K.dataset.face = f; };
+const hop = (n = 1) => { if (!live()) return; kn.querySelector('.kb').animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)', offset: .25 }, { transform: 'translateY(-26px) scale(.94,1.08)', offset: .6 }, { transform: 'none' }], { duration: 520, iterations: n, easing: 'cubic-bezier(.3,1.3,.5,1)' }); };
+const wobble = () => { if (!live()) return; kn.querySelector('.kb').animate([{ transform: 'none' }, { transform: 'rotate(-10deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'none' }], { duration: 420 }); };
+const mood = m => { kn.classList.toggle('sob', m === 'sob'); kn.classList.toggle('cheer', m === 'cheer'); };
+function say(text, f) {
+  if (f) face(f);
+  bal.textContent = text; bal.classList.add('on'); bal.classList.remove('pop'); void bal.offsetWidth; bal.classList.add('pop');
+}
+const hush = () => bal.classList.remove('on', 'pop');
+
+// the knot can sit inside a window slot, then fly home to its corner
+let pinned = null, pinK = { dx: 0, dy: 0, k: 1 };
+function pinTransform() {
+  if (!pinned) return;
+  kn.style.transform = 'none'; const h = kn.getBoundingClientRect(), s = pinned.getBoundingClientRect();
+  pinK = { dx: s.left - h.left, dy: s.top - h.top, k: s.width / h.width };
+  kn.style.transform = `translate(${pinK.dx}px,${pinK.dy}px) scale(${pinK.k})`;
+}
+(function follow() { pinTransform(); requestAnimationFrame(follow); })();
+function knotHome() {
+  if (!pinned) return; pinned = null; kn.style.transform = 'none';
+  if (!live()) return;
+  const { dx, dy, k } = pinK;
+  kn.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k})` }, { transform: `translate(${dx * .45}px,${dy * .45 - 70}px) scale(${(k + 1) / 2}) rotate(-14deg)`, offset: .5 }, { transform: 'translate(0,6px) scale(1.12,.86)', offset: .82 }, { transform: 'none' }],
+    { duration: 820, easing: 'cubic-bezier(.4,.1,.3,1)' });
+}
+
+// ---------- fx ----------
+function emo(ch, x, y, size = 150, o = {}) {
+  if (!live()) return;
+  const e = document.createElement('div'); e.className = 'emo'; e.textContent = ch; e.style.fontSize = size + 'px'; document.body.appendChild(e);
+  const r0 = o.rot ?? rnd(-18, 18), dx = o.dx ?? rnd(-40, 40), dy = o.dy ?? -rnd(60, 140), T = o.dur ?? 1500;
+  const at = (sx, sy, sc, rot, op) => ({ transform: `translate(${x - size / 2 + sx}px,${y - size / 2 + sy}px) scale(${sc}) rotate(${rot}deg)`, opacity: op });
+  e.animate([at(0, 0, 0, r0 - 30, 1), at(dx * .15, dy * .1, 1.3, r0 + 8, 1), at(dx * .3, dy * .25, .95, r0 - 4, 1), at(dx * .5, dy * .45, 1.05, r0, 1), at(dx, dy, .9, r0 + 6, 0)],
+    { duration: T, easing: 'cubic-bezier(.2,.9,.3,1)', delay: o.delay || 0, fill: 'both' }).onfinish = () => e.remove();
+}
+function emoWave(chars, n = 16) {
+  for (let i = 0; i < n; i++) {
+    const x = rnd(innerWidth * .04, innerWidth * .96), size = rnd(100, 240);
+    emo(chars[i % chars.length], x, innerHeight + size * .3, size, { dy: -rnd(innerHeight * .6, innerHeight * 1.02), dx: rnd(-80, 80), dur: rnd(1800, 2700), delay: i * 65 });
+  }
+}
+const at = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function wipe(el, col) { if (!live()) return; const [x, y] = at(el), w = document.createElement('div'); w.className = 'wipe'; w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.background = col; document.body.appendChild(w); setTimeout(() => w.remove(), 850); }
+function jolt(px = 10) { if (!live()) return; desk.animate([{ transform: 'none' }, { transform: `translate(${-px}px,${px * .4}px)` }, { transform: `translate(${px * .8}px,${-px * .3}px)` }, { transform: `translate(${-px * .4}px,0)` }, { transform: 'none' }], { duration: 340, easing: 'linear' }); }
+const shake = w => { w.classList.remove('shake', 'in'); void w.offsetWidth; w.classList.add('shake'); };
+function splitPop(el, step = 60, delay = 100) {
+  let i = 0; const walk = n => [...n.childNodes].forEach(c => {
+    if (c.nodeType === 3) { const f = document.createDocumentFragment(); for (const ch of c.textContent) { const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; s.style.animationDelay = (delay + i++ * step) + 'ms'; f.appendChild(s); } c.replaceWith(f); }
+    else if (c.nodeType === 1) walk(c); });
+  walk(el);
+}
+async function type(el, text, ms = 40) {
+  if (FAST) { el.textContent = text; return; }
+  el.classList.add('caret'); el.textContent = '';
+  for (const ch of text) { el.textContent += ch; await wait(/[，。…、]/.test(ch) ? ms * 5 : ms); }
+  el.classList.remove('caret');
+}
+function reveal(el, d = 0) { el.style.animationDelay = d + 'ms'; el.classList.remove('pre'); el.classList.add('show'); }
+
+// ---------- windows ----------
+function win(title, cls, html) {
+  const w = document.createElement('div'); w.className = 'win in ' + cls;
+  w.innerHTML = `<div class="tb"><span class="tt">${title}</span><button class="x" aria-label="關閉"></button></div><div class="wb">${html}</div>`;
+  w.querySelector('.x').addEventListener('click', () => { if (w.dataset.xfree) return; shake(w); wobble(); say(['關不掉的啦，\n聽我說完嘛', '欸別關，拜託', '這個視窗他做了很久欸'][Math.floor(Math.random() * 3)], 'plead'); });
+  return w;
+}
+const open = (w, parent = zone) => { parent.appendChild(w); return w; };
+async function close(w, how = 'out', ms = 260) { if (!w) return; w.classList.remove('in', 'shake'); w.classList.add(how); await wait(ms); w.remove(); }
+const clear = () => { zone.innerHTML = ''; };
+const press = el => { if (!live()) return; el.animate([{ transform: 'scale(.93)' }, { transform: 'scale(1.04)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)' }); };
+
+// ---------- boot / reboot ----------
+async function crtOff() { if (!live()) return; crt.classList.remove('on'); crt.classList.add('off'); await wait(430); }
+async function crtOn() { crt.classList.remove('off'); if (!live()) return; crt.classList.add('on'); await wait(500); crt.classList.remove('on'); }
+async function sBoot() {
+  boot.classList.add('on'); boot.dataset.mood = 'sad';
+  crtOn();
+  const st = $('#bstat');
+  await wait(500); st.textContent = '正在載入他的勇氣……';
+  await mark('boot');
+  await wait(1300); st.textContent = '勇氣不太夠，改派他的 AI';
+  await wait(1300);
+  boot.classList.add('fade'); await wait(480); boot.classList.remove('on', 'fade');
+}
+async function sReboot() {
+  await crtOff();
+  clear(); hush(); mood(); face('happy');
+  KB.dataset.face = 'happy'; boot.dataset.mood = 'happy'; $('#bsub').textContent = '重新開機中';
+  const st = $('#bstat'); st.textContent = '正在安裝更新：和好';
+  boot.classList.remove('fade'); boot.classList.add('on');
+  await crtOn();
+  await mark('reboot');
+  await wait(1500);
+  screen.dataset.mood = 'happy'; $('#clock').textContent = '23:52';
+  boot.classList.add('fade'); await wait(480); boot.classList.remove('on', 'fade');
+}
+
+// ---------- 1. his AI introduces itself ----------
+async function sIntro() {
+  hush(); face('happy');
+  const w = open(win('給妳的訊息', 'w-intro', `<div class="slot" id="slot"></div><h2 id="iH"></h2><p class="lead" id="iP"></p><button class="b98 pri big pre" id="iGo"><span>好啦，你說</span></button>`));
+  pinned = $('#slot'); hop();
+  await wait(650);
+  await type($('#iH'), '嗨，我是他的 AI 👋', 55); hop();
+  await wait(300);
+  face('neutral');
+  await type($('#iP'), '他有話想跟妳說，但他太愛面子了……所以派我來。', 42);
+  face('happy'); reveal($('#iGo'));
+  await mark('intro');
+  await tap([$('#iGo')]); press($('#iGo'));
+  await wait(160); knotHome(); close(w); await wait(380);
+}
+
+// ---------- 2. he tries, and freezes ----------
+async function sFreeze() {
+  face('neutral'); say('他要親口講了……');
+  const w = open(win('男友.exe', 'w-frz', `<p class="stut" id="stut"></p><p class="hangnote pre" id="hn">（他講到一半就卡住了）</p>`));
+  await wait(700);
+  await type($('#stut'), '對……對不……', 170);
+  $('#stut').classList.add('caret');
+  await wait(700);
+  w.classList.add('hung'); w.querySelector('.tt').textContent = '男友.exe（沒有回應）'; reveal($('#hn'));
+  say('……又卡住了。', 'sad');
+  await mark('freeze');
+  await wait(1100);
+  const e = open(win('系統錯誤', 'w-err', `<div class="err"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#FF8200" stroke="#141414" stroke-width="3"/><path d="M18 18L36 36M36 18L18 36" stroke="#fff" stroke-width="6" stroke-linecap="square"/></svg><div><h3>男友.exe<br>已停止回應</h3><p>原因：他很後悔，<br>但說不出口。</p></div></div><div class="row"><button class="b98 pri" id="fix"><span>修復</span></button><button class="b98" id="ign"><span>忽略</span></button></div>`));
+  jolt(12); hop(); face('surprised');
+  emo('⚠️', ...at(e), 170, { dy: -160 });
+  await wait(500); say('他不是當機，\n是在後悔啦。', 'sad');
+  $('#ign').addEventListener('click', () => { const b = $('#ign'); if (b.disabled) return; b.disabled = true; b.innerHTML = '<span>不能忽略</span>'; shake(e); jolt(6); wobble(); say('這個不能忽略啦 🥺', 'plead'); emo('🙅', ...at(b), 150); });
+  await mark('error');
+  await tap([$('#fix')]); press($('#fix')); emo('🛠️', ...at($('#fix')), 160, { dy: -170 }); face('happy');
+  await wait(220); close(e); await wait(80); await close(w);
+}
+
+// ---------- 3. the repair wizard ----------
+const SCAN = ['藉口.txt ………… 已刪除', '面子.dll ………… 太大，壓縮中', '遊戲存檔 ………… 先暫停', '好啦好啦.wav ……… 找到了'];
+const WRONG = ['妳在講話，他在滑手機', '已讀妳三小時（在打電動）', '吵架時一直說「好啦好啦」'];
+const CHECK = '<span class="box sunk"><svg viewBox="0 0 26 26"><path d="M4 13.5L10.5 20L22.5 6"/></svg></span>';
+let wiz;
+const bar = n => `<div class="bar sunk">${'<i></i>'.repeat(n)}</div>`;
+function fill(el, p) { const bs = [...el.querySelectorAll('i')], n = Math.round(p * bs.length); bs.forEach((b, i) => { b.classList.toggle('on', i < n); b.classList.remove('stall'); }); return bs[n - 1]; }
+async function sScan() {
+  say('我先幫他找問題。', 'neutral');
+  wiz = open(win('關係修復精靈', 'w-wiz', `<div id="wz"></div>`));
+  const wz = $('#wz');
+  wz.innerHTML = `<p class="kick">步驟 <b>1</b> / 3 · 掃描</p><h2>正在掃描<br>他的腦袋……</h2>${bar(14)}<p class="scanf" id="sf"></p>`;
+  const b = wz.querySelector('.bar');
+  for (let i = 0; i <= 14; i++) {
+    fill(b, i / 14); $('#sf').textContent = SCAN[Math.min(3, Math.floor(i / 3.6))];
+    if (i === 8) await mark('scan');
+    await wait(120);
+  }
+  await wait(350);
+  wz.innerHTML = `<div class="slide"><p class="kick">步驟 <b>1</b> / 3 · 結果</p><h2>找到 3 個問題</h2><div style="margin-top:14px">${WRONG.map(t => `<div class="chk">${CHECK}<span>${t}</span></div>`).join('')}</div><p class="found pre" id="fd">每一條，他都承認。</p><button class="b98 pri pre" id="n1" style="margin-top:14px"><span>下一步 →</span></button></div>`;
+  face('sad');
+  const rows = [...wz.querySelectorAll('.chk')];
+  await wait(450);
+  for (const [i, r] of rows.entries()) { r.classList.add('on'); hop(); emo(['📱', '💤', '🙄'][i], ...at(r.querySelector('.box')), 120, { dy: -110, dur: 1100 }); await wait(520); }
+  reveal($('#fd')); reveal($('#n1'), 150); say('他說，下次不會了。', 'plead');
+  await mark('list');
+  await tap([$('#n1')]); press($('#n1'));
+}
+async function sFix() {
+  const wz = $('#wz');
+  wz.innerHTML = `<div class="slide"><p class="kick">步驟 <b>2</b> / 3 · 修復</p><h2 id="fh">修復中……</h2><div class="pct" id="pc">0<small>%</small></div>${bar(10)}<p class="stat" id="fs">正在把他的自尊心調小</p><button class="b98 pri big pre" id="push" style="margin-top:16px"><span>推他一把</span></button></div>`;
+  face('neutral'); say('修復中，等我一下。');
+  const b = wz.querySelector('.bar'), pc = $('#pc');
+  const setP = p => { pc.innerHTML = p + '<small>%</small>'; return fill(b, p / 100); };
+  for (let p = 0; p <= 70; p += 10) { setP(p); await wait(170); }
+  const last = setP(70); last && last.classList.add('stall');
+  $('#fh').textContent = '卡住了'; $('#fs').textContent = '原因：他的面子太大';
+  jolt(6); say('卡住了……\n妳幫我推他一下？', 'plead'); reveal($('#push'));
+  await mark('stall');
+  const PUSH = [[80, '正在縮小他的面子……', '🫠', '再用力一點！'], [90, '正在刪除「好啦好啦」……', '🗑️', '快好了快好了！'], [100, '正在練習說對不起……', '🙇', '好了！他準備好了！']];
+  for (const [p, s, e, q] of PUSH) {
+    await tap([$('#push')]); press($('#push')); hop();
+    emo(e, ...at($('#push')), 170, { dy: -200 });
+    pc.animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    setP(p); $('#fs').textContent = s; say(q, p === 100 ? 'happy' : 'surprised');
+    $('#fh').textContent = p === 100 ? '修復完成' : '推動中……';
+  }
+  $('#fs').textContent = '他準備好了，最後一步交給妳。';
+  const go = $('#push'); go.innerHTML = '<span>下一步 →</span>';
+  await mark('fixed');
+  await tap([go]); press(go);
+}
+
+// ---------- 4. the ask, and the "no" cascade ----------
+const NOPE = [   // t = the title bar: the pile reads top to bottom as the escalation
+  [{ t: '真的嗎？', h: '確定不原諒他？', s: '他在旁邊看欸。', q: '欸……妳確定？' }],
+  [{ t: '偵測到：他在哭', h: '是真的哭，不是演的。', s: '眼眶紅到不行。', q: '他真的在哭啦 😭' }],
+  [{ t: '他哭得更大聲了', h: '隔壁鄰居都聽到了。', s: '我也快撐不住了。', q: '我也快哭了……' }],
+  [{ t: '他把遊戲刪掉了', h: '連存檔都刪了。', s: '這次是真的後悔。' }, { t: '他在寫第二封信', h: '已經寫到第三頁了。', s: '字很醜，但很真心。', q: '他連遊戲都刪了欸！' }],
+  [{ t: '他的面子：0%', h: '全部拿去道歉了。', s: '一點都沒留。' }, { t: '他的真心：100%', h: '我量過了，是真的。', s: '誤差 0%。', q: '系統快撐不住了……' }],
+  [{ t: '找不到「不原諒」', h: '「不原諒」被他刪掉了。', s: '只剩一個選項了。', q: '按吧，\n我知道妳捨不得 🥹', final: true }],
+];
+async function sAsk() {
+  const wz = $('#wz');
+  wz.innerHTML = `<div class="slide"><p class="kick">步驟 <b>3</b> / 3 · 最後一步</p><h1 id="ah">原諒他嗎？</h1><p class="quote">「對不起。下次先抱抱妳，<br>再講道理。」</p><p class="sig">—— 他</p><div class="row ask"><button class="b98 pri big" id="yes"><span>原諒</span></button><button class="b98 big" id="no"><span>不原諒</span></button></div></div>`;
+  splitPop($('#ah'), 70, 120); say('拜託拜託 🥺', 'plead');
+  await mark('ask');
+  const c = await tap([$('#yes'), $('#no')], () => DEMO && DEMO.startsWith('no') ? 1 : 0);
+  if (c === 0) return forgive($('#yes'));
+  press($('#no')); emo('😭', ...at($('#no')), 170);
+  close(wiz, 'min', 420);
+  return nopes();
+}
+async function nopes() {
+  const pops = []; let lvl = 0, n = 0;
+  const PH = 268, total = NOPE.flat().length;
+  for (const group of NOPE) {
+    lvl++;
+    const zr = zone.getBoundingClientRect(), step = Math.max(34, Math.min(46, (zr.height - PH - 28) / (total - 1)));
+    const top0 = Math.max(14, (zr.height - (PH + step * (total - 1))) / 2), dx = 6, w = zr.width - 28 - dx * (total - 1);
+    for (const p of group) {
+      const fin = !!p.final, shrink = Math.max(.62, 1 - lvl * .07);
+      const el = win(p.t, 'pop' + (fin ? ' final' : ''), `<h3>${p.h}</h3><p>${p.s}</p><div class="row">${fin ? '<button class="b98 pri pulse ok"><span>原諒</span></button>' : `<button class="b98 pri ok" style="flex:${1 + lvl * .35}"><span>原諒</span></button><button class="b98 no" style="font-size:${Math.round(23 * shrink)}px;flex:1"><span>不原諒</span></button>`}</div>`);
+      Object.assign(el.style, { left: (14 + dx * n) + 'px', top: (top0 + step * n) + 'px', width: w + 'px', height: PH + 'px' });
+      el.dataset.xfree = 1;
+      open(el); pops.push(el); n++;
+      jolt(8 + lvl * 2);
+      if (group.length > 1 && p !== group[group.length - 1]) await wait(240);
+    }
+    const front = pops[pops.length - 1], q = group[group.length - 1].q;
+    face(lvl >= 2 ? 'cry' : 'sad'); mood(lvl >= 2 ? 'sob' : ''); say(q);
+    emo(['🥺', '😭', '😭', '💔', '🔥', '🥹'][lvl - 1], ...at(front.querySelector('h3')), 160, { dy: -150 });
+    await mark('no' + lvl);
+    const btns = [front.querySelector('.ok'), front.querySelector('.no'), front.querySelector('.x')].filter(Boolean);
+    const c = await tap(btns, 1);
+    if (btns[c].classList.contains('ok')) return forgive(btns[c], pops);
+    press(btns[c]); if (live()) emo('😭', ...at(btns[c]), 150);
+  }
+}
+async function forgive(btn, pops = []) {
+  wipe(btn, getComputedStyle(screen).getPropertyValue('--pink'));
+  emo('💖', ...at(btn), 280, { dy: -240, dur: 1900 }); emoWave(['💖', '🥹', '💐', '✨'], 20);
+  mood('cheer'); face('star'); say('她原諒你了！！！');
+  pops.slice().reverse().forEach((p, i) => setTimeout(() => close(p), FAST ? 0 : 120 + i * 60));
+  if (wiz && wiz.isConnected) close(wiz);
+  await wait(1500);
+  await sReboot();
+}
+
+// ---------- 5. back to happy ----------
+async function sYay() {
+  mood('cheer'); face('star');
+  const w = open(win('系統已恢復', 'w-yay', `<h1 id="yh">和好了！</h1><p class="lead">他說：「謝謝妳。真的。」</p><div class="okrow"><i></i>男友.exe 已恢復正常</div><button class="b98 pri big pre" id="owe"><span>等等，他要補償我 →</span></button>`));
+  splitPop($('#yh'), 90, 200);
+  emoWave(['💖', '🥹', '💐', '✨'], 18);
+  await wait(500); say('他在旁邊笑得超醜 🥹');
+  await wait(700); reveal($('#owe')); mood(); face('happy');
+  await mark('yay');
+  await tap([$('#owe')]); press($('#owe')); hop();
+  await close(w);
+}
+const COMP = [
+  { k: '宵夜', e: '🍜', q: '鹹酥雞還麻辣燙，\n妳說了算。', r: ['宵夜', '×1', '他請'] },
+  { k: '抱抱', e: '🫂', q: '無上限，\n我幫他設定好了。', r: ['抱抱', '×無限', '他給'] },
+  { k: '包包', e: '👜', q: '錢包在發抖，\n但已記下。', r: ['包包', '×1', '他買（哭）'] },
+  { k: '陪追劇', e: '📺', q: '整季都陪，\n手機我先收走。', r: ['陪追劇', '×1季', '他陪'] },
+  { k: '拍美照', e: '📸', q: '他會蹲低拍，\n保證腿長。', r: ['拍美照', '×100張', '他拍'] },
+  { k: '全部都要', e: '👑', q: '很合理。\n全部記下了。' },
+];
+const picked = new Set();
+async function sComp() {
+  face('happy');
+  const w = open(win('補償清單', 'w-comp', `<h2>他欠妳什麼？</h2><p class="lead" style="margin-top:4px">選吧，全部算他的。</p><div class="grid">${COMP.map((c, i) => `<button class="b98 opt" data-i="${i}"><span>${c.k}</span><small>已記下</small></button>`).join('')}</div><p class="logged" id="lg"></p><button class="b98 pri go" id="rc" disabled><span>好了，開收據 →</span></button>`));
+  say('想要什麼，盡量說。');
+  const opts = [...w.querySelectorAll('.opt')], rc = $('#rc');
+  const log = () => { $('#lg').innerHTML = picked.size ? `已記下 <b>${picked.size}</b> 項，他不能反悔` : ''; rc.disabled = !picked.size; rc.classList.toggle('pri', !!picked.size); };
+  const take = (i, big = true) => {
+    const b = opts[i]; if (picked.has(i)) return false;
+    picked.add(i); b.classList.add('on'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+    if (big) emo(COMP[i].e, ...at(b), 210, { dy: -220, dur: 1700 });
+    return true;
+  };
+  const pick = i => {
+    if (i === 5) {
+      if (picked.size === 6) return nope(5);
+      take(5); [0, 1, 2, 3, 4].forEach((j, k) => setTimeout(() => take(j), FAST ? 0 : 120 + k * 110)); emoWave(['🍜', '🫂', '👜', '📺', '📸', '👑'], 12);
+      say(COMP[5].q, 'star'); hop(2);
+    } else if (!take(i)) return nope(i);
+    else { say(COMP[i].q, 'happy'); hop(); if ([0, 1, 2, 3, 4].every(j => picked.has(j))) take(5, false); }
+    setTimeout(log, FAST ? 0 : 700); log();
+  };
+  const nope = i => { const b = opts[i]; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); say('記下了，\n不能反悔啦 😌'); };
+  opts.forEach((b, i) => b.addEventListener('click', () => { if (reached) pick(i); }));
+  log();
+  await mark('comp');
+  if (!reached) { [0, 1, 2].forEach(pick); await wait(50); }
+  await mark('comp3');
+  await tap([rc]); press(rc);
+  await close(w);
+}
+async function sReceipt() {
+  const items = [...picked].filter(i => i < 5).sort().map(i => COMP[i].r);
+  const w = open(win('道歉收據.txt', 'w-rcpt', `<div class="printer"></div><div class="feed"><div class="paper print" id="pp">
+    <h3>道歉收據</h3><div class="no">No.0520 · 12.02 23:52</div><hr>
+    ${items.map(([a, q, b]) => `<div class="it"><span>${a}</span><span class="q">${q}</span><span class="w">${b}</span></div>`).join('')}
+    <hr><div class="tot"><span>合計</span><span>全部算他的</span></div><hr>
+    <p class="msg">「對不起。以後不滑手機、<br>不已讀，也不說好啦好啦。」</p><div class="by">—— 他</div>
+    <div class="ai">代筆：他的 AI</div></div></div>
+    <button class="b98 pri big pre" id="share"><span>傳給閨蜜炫耀一下 💅</span></button>`));
+  say('收據印給妳，\n拿去兌換。', 'happy');
+  await wait(1500); hop(); reveal($('#share'));
+  emo('🧾', ...at($('#pp')), 190, { dy: -200 });
+  await mark('receipt');
+  const share = $('#share');
+  share.addEventListener('click', () => { press(share); wipe(share, getComputedStyle(screen).getPropertyValue('--co')); emoWave(['💅', '👑', '💖', '✨', '😎', '🥹'], 20); mood('cheer'); face('star'); say('去炫耀吧，他准了 😎'); setTimeout(() => { mood(); face('happy'); }, 2200); });
+  if (DEMO === 'share') { reached = true; FAST = false; await new Promise(r => setTimeout(r, 1600)); share.click(); }
+}
+
+// ---------- small extras ----------
+$('#start').addEventListener('click', () => { press($('#start')); wobble(); say('先別亂按啦，\n看上面 👆', 'surprised'); });
+kn.addEventListener('click', () => { hop(); emo('💗', ...at(kn), 120, { dy: -130, dur: 1100 }); });
+
+// ---------- ?dbg: window rects into <body data-dbg> (checking only) ----------
+if (Q.has('dbg')) setTimeout(() => { document.body.dataset.emo = JSON.stringify([...document.querySelectorAll('.emo')].slice(0, 4).map(e => [e.textContent, getComputedStyle(e).transform, getComputedStyle(e).opacity])); document.body.dataset.dbg = JSON.stringify([...document.querySelectorAll('.win,.zone,.screen')].map(e => { const r = e.getBoundingClientRect(); return [e.className, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; })); }, +(Q.get('dbg') || 2500));
+
+// ---------- ?peek=<ms>: freeze the emoji layer <ms> into its flight, finish everything else (headless screenshots only) ----------
+if (Q.has('peek')) setTimeout(() => document.getAnimations().forEach(an => {
+  const el = an.effect && an.effect.target, T = an.effect.getComputedTiming();
+  if (el && el.classList.contains('emo')) { an.pause(); an.currentTime = +Q.get('peek') + (an.effect.getTiming().delay || 0) * .5; }
+  else if (T.iterations !== Infinity) an.finish(); else an.pause();
+}), +(Q.get('peekAt') || 2000));
+
+// ---------- run ----------
+(async function run() {
+  if (!DEMO || DEMO === 'boot') await sBoot(); else { crt.classList.remove('off'); }
+  await sIntro();
+  await sFreeze();
+  await sScan();
+  await sFix();
+  await sAsk();
+  await sYay();
+  await sComp();
+  await sReceipt();
+})();
+</script>
+</body></html>

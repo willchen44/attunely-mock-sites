@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>妳的登機證</title><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Attunely Display";src:url(../../shared/AttunelyDisplay.ttf) format("truetype");font-weight:200 900;font-display:block}
+:root{--ink:#111322;--mute:#8C8E9A;--line:#E9E7E1;--soft:#F3F2EE;--paper:#ECE9E2;--co:#1F2BFF;--co2:#1621d8;--pink:#FF4F9A;--amber:#FFB21E;
+ --board:#121318;--tile:#20212A;--tileT:#F5EEDB;--bmute:#7D7F8C;
+ --zh:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;--disp:"Attunely Display",-apple-system,"PingFang TC",sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,monospace;--lat:"Helvetica Neue",Helvetica,Arial,sans-serif;--spring:cubic-bezier(.3,1.5,.5,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:17px/1.5 var(--zh);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;transition:transform .3s var(--spring),background .2s,color .2s,box-shadow .3s}
+button:active{transform:scale(.94)!important;transition-duration:.08s}
+
+/* the phone column */
+.col{position:relative;margin:0 auto;width:100%;max-width:430px;height:100vh;height:100dvh;background:#fff;display:flex;flex-direction:column;padding:14px 22px 0;overflow:hidden}
+@media (min-width:520px){body{display:flex;align-items:center;justify-content:center}.col{height:min(calc(100dvh - 32px),900px);border-radius:38px;box-shadow:0 40px 90px -40px rgba(17,19,34,.3)}}
+.top{display:flex;justify-content:space-between;align-items:center;height:30px;flex:none}
+.brand{font:800 20px/1 var(--disp);letter-spacing:.04em}
+.brand em{font-style:normal;color:var(--co)}
+.route{font:700 14px/1 var(--mono);letter-spacing:.12em;color:var(--mute)}
+.route b{color:var(--ink);display:inline-block}
+.prog{height:3px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden;flex:none}
+.prog i{display:block;height:100%;width:0;background:var(--co);transition:width .9s var(--spring)}
+.made{flex:none;text-align:center;font:600 11px/1 var(--mono);letter-spacing:.26em;color:var(--mute);padding:12px 0 16px}
+.made b{color:var(--ink)}
+
+/* the captain: his AI, always on duty */
+.cap{display:flex;align-items:center;gap:14px;margin-top:14px;flex:none;min-height:92px}
+.king{width:88px;flex:none;transform-origin:0 0;pointer-events:none}
+.king svg{width:100%;height:auto;overflow:visible;display:block}
+.king .bob{transform-origin:50% 85%;animation:float 3.2s ease-in-out infinite}
+.line{flex:1;min-width:0;background:var(--soft);border-radius:20px 20px 20px 6px;padding:12px 16px;font-size:20px;line-height:1.4;font-weight:500;transform-origin:0 100%}
+.line.pop{animation:bub .45s var(--spring) both}
+.cap.big{justify-content:center;margin-top:6px}
+.cap.big .king{width:min(190px,22vh)}
+.cap.big .line{display:none}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.king.wave .bob{animation:wave .8s ease-in-out 2}
+.king.nod .bob{animation:nod .42s ease-in-out 2}
+.king.jump .bob{animation:jump .55s var(--spring) 3}
+.king.shake .bob{animation:shake .45s linear 1}
+.king.pop{animation:kpop .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-13deg)}75%{transform:rotate(11deg)}}
+@keyframes nod{0%,100%{transform:none}50%{transform:translateY(6px) scale(1.03,.95)}}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1)}30%{transform:scale(1.1,.88)}60%{transform:translateY(-16px) scale(.94,1.08)}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@keyframes kpop{0%{transform:translateY(40px) scale(.2);opacity:0}40%{opacity:1}60%{transform:translateY(-10px) scale(1.06,.94)}100%{transform:none}}
+.zap{transform-box:fill-box;transform-origin:50% 50%}
+.king.jump .zap{animation:zap .25s steps(2) 6}
+@keyframes zap{50%{transform:scale(1.35) rotate(12deg)}}
+
+/* screens */
+.scr{display:none;flex:1;flex-direction:column;min-height:0;padding-top:16px}
+.scr.on{display:flex}
+.sp{flex:1;min-height:10px}
+.fu{animation:fu .6s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.pre{opacity:0;pointer-events:none}
+.btn{display:block;width:100%;height:74px;border-radius:20px;background:var(--co);color:#fff;font:800 25px/1 var(--disp);letter-spacing:.06em;flex:none;margin-bottom:4px}
+.btn:hover{background:var(--co2);transform:translateY(-2px)}
+.btn.ink{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);height:60px;font-size:21px;margin-top:10px}
+.btn.ghost:hover{background:var(--soft)}
+.btn[disabled]{background:var(--line);color:var(--mute);cursor:default;transform:none!important}
+.b{background:var(--soft);border-radius:20px 20px 20px 6px;padding:11px 17px;font-size:21px;line-height:1.4;font-weight:500;transform-origin:0 100%;animation:bub .45s var(--spring) both}
+@keyframes bub{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.05)}100%{transform:scale(1)}}
+.dots{display:inline-flex;gap:5px;padding:6px 2px}.dots i{width:7px;height:7px;border-radius:2px;background:#9a9aa6;animation:dt 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.lab{display:flex;justify-content:space-between;font:700 13px/1 var(--mono);letter-spacing:.18em;color:var(--mute)}
+
+/* 1. intro */
+.chat{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.field .val{display:flex;align-items:center;font:800 38px/1.2 var(--disp);padding:12px 0 10px;border-bottom:2px solid var(--ink);min-height:68px}
+.caret{display:inline-block;width:3px;height:36px;background:var(--co);margin-left:4px;animation:car 1s steps(2) infinite}
+@keyframes car{50%{opacity:0}}
+.field .note{font-size:17px;color:var(--mute);margin-top:10px}
+
+/* split-flap */
+.board{background:var(--board);border-radius:24px;padding:18px 20px 20px;color:var(--tileT);flex:none}
+.board .lab{color:var(--bmute)}
+.fl{position:relative;width:var(--w);height:var(--h);flex:none;perspective:420px;color:var(--tileT)}
+.fl>i{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--tile);display:block;backface-visibility:hidden}
+.fl>i>s{display:block;height:var(--h);line-height:var(--h);text-align:center;text-decoration:none;font:700 var(--f)/var(--h) var(--zh)}
+.fl.lat>i>s{font-family:var(--lat)}
+.fl>.tt,.fl>.ft{top:0;border-radius:var(--r) var(--r) 0 0}
+.fl>.bb,.fl>.fb{bottom:0;border-radius:0 0 var(--r) var(--r)}
+.fl>.bb>s,.fl>.fb>s{margin-top:calc(var(--h) / -2)}
+.fl>.ft{transform-origin:50% 100%;z-index:2}
+.fl>.fb{transform-origin:50% 0;transform:rotateX(90deg);z-index:2}
+.fl::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--board);z-index:3}
+.fl.xl{--w:124px;--h:146px;--f:98px;--r:14px}
+.fl.m{--w:44px;--h:58px;--f:36px;--r:8px}
+.fl.s{--w:30px;--h:42px;--f:25px;--r:6px}
+.fl.sep>i{background:transparent}.fl.sep::after{display:none}.fl.sep{--w:14px}
+
+/* 2. destination */
+.city{display:flex;gap:12px;justify-content:center;margin:16px 0 14px}
+.codes{display:flex;align-items:center;justify-content:center;gap:6px}
+.codes .from{font:700 32px/1 var(--lat);color:var(--bmute);letter-spacing:.04em}
+.codes .pl{font-size:24px;color:var(--amber);margin:0 10px 0 8px}
+.bdate{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:16px;padding-top:14px;border-top:1px solid #2A2B35}
+.bdate .k{font-size:17px;color:#A4A6B4;margin-right:10px}
+.bdate .v{font-size:17px;color:#A4A6B4;margin-left:10px}
+.cityline{text-align:center;margin-top:18px;min-height:74px}
+.cityline b{display:block;font:800 32px/1.2 var(--disp)}
+.cityline span{display:block;font-size:19px;color:var(--mute);margin-top:6px}
+.cityline .guess{font:500 21px/1.4 var(--zh);color:var(--mute);padding-top:14px}
+
+/* 3. seats */
+.cabin{background:var(--soft);border-radius:130px 130px 28px 28px;padding:40px 16px 18px;flex:none}
+.cabin .front{text-align:center;font:700 12px/1 var(--mono);letter-spacing:.24em;color:var(--mute);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,54px) 40px repeat(2,54px);gap:10px;justify-content:center;align-items:center}
+.grid .h{text-align:center;font:700 14px/1 var(--mono);color:var(--mute)}
+.grid .rn{text-align:center;font:700 14px/1 var(--mono);color:var(--mute)}
+.seat{position:relative;height:54px;border-radius:16px 16px 10px 10px;background:#E1DED6;font:800 21px/54px var(--disp);text-align:center;color:transparent}
+.seat::before{content:"";position:absolute;left:17px;right:17px;top:7px;height:5px;border-radius:3px;background:rgba(17,19,34,.08)}
+.seat.him{background:var(--co);color:#fff}.seat.him::before{background:rgba(255,255,255,.25)}
+.seat.free{background:#fff;color:var(--pink);animation:glow 1.3s ease-in-out infinite}
+.seat.free::before{background:rgba(255,79,154,.2)}
+.seat.mine{background:var(--pink);color:#fff;animation:pick .5s var(--spring)}.seat.mine::before{background:rgba(255,255,255,.3)}
+.seat.no{animation:nope .42s linear}
+@keyframes glow{0%,100%{box-shadow:inset 0 0 0 3px var(--pink),0 0 0 0 rgba(255,79,154,.5)}50%{box-shadow:inset 0 0 0 3px var(--pink),0 0 0 13px rgba(255,79,154,0)}}
+@keyframes pick{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes nope{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.smsg{text-align:center;margin-top:16px;min-height:70px}
+.smsg small{display:block;font-size:17px;color:var(--mute)}
+.smsg b{display:block;font:800 27px/1.3 var(--disp);color:var(--pink);margin-top:2px}
+.smsg b.co{color:var(--ink)}
+.smsg .in{animation:fu .5s cubic-bezier(.2,1.2,.4,1) both}
+
+/* 4. bags */
+.bag{display:flex;align-items:center;gap:14px;width:100%;height:96px;border-radius:22px;background:var(--soft);padding:0 20px 0 16px;text-align:left;margin-bottom:12px;flex:none}
+.bag:hover{transform:translateY(-2px)}
+.bag .em{font-size:50px;line-height:1;width:60px;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;flex:none}
+.bag .tx{flex:1;min-width:0}
+.bag b{display:block;font:800 25px/1.2 var(--disp)}
+.bag small{display:block;font-size:16px;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bag .st{flex:none;font:700 15px/1 var(--mono);letter-spacing:.08em;color:var(--co)}
+.bag.on{background:var(--ink);color:#fff}.bag.on small{color:#B9BBC8}.bag.on .st{color:var(--amber)}
+.bag.on .em{animation:pick .5s var(--spring)}
+
+/* 5. confirm */
+.h{margin:2px 0 16px;text-align:center;font:800 46px/1.1 var(--disp);letter-spacing:-.01em}
+.h em{font-style:normal;color:var(--co)}
+.fb2{padding:18px 20px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:14px;border-bottom:1px solid #2A2B35}
+.k2{display:block;font:700 12px/1 var(--mono);letter-spacing:.18em;color:var(--bmute)}
+.v2{display:block;font:700 23px/1.2 var(--zh);margin-top:8px}
+.v2 i{font-style:normal;font-family:var(--lat)}
+.rf{display:flex;align-items:center;gap:4px;padding-top:12px}
+.rf .k2{width:58px;flex:none}
+.rf .d{font-size:17px;color:#A4A6B4;margin-left:10px}
+.rs{display:flex;align-items:center;gap:4px;margin-top:14px;padding-top:14px;border-top:1px solid #2A2B35;min-height:60px}
+.rs .k2{width:58px;flex:none}
+.stat{flex:1;font:700 22px/1.3 var(--zh);color:var(--amber)}
+.stat.pop{animation:stat .6s steps(1) both}
+@keyframes stat{0%{opacity:0}15%{opacity:1}30%{opacity:.2}45%{opacity:1}60%{opacity:.4}75%{opacity:1}}
+.board.q{animation:nope .4s linear}
+.count{text-align:center;font-size:17px;color:var(--mute);margin-top:12px;min-height:26px}
+.count b{color:var(--ink)}
+
+/* 6. the boarding pass */
+.printer{position:relative;flex:none;margin-top:2px}
+.slot{height:12px;border-radius:6px;background:var(--ink);margin:0 -8px;position:relative;z-index:3}
+.feed{overflow:hidden;margin-top:-6px;padding:0 4px 26px;margin-left:-4px;margin-right:-4px}
+.feed.open{overflow:visible}
+.pass{position:relative}
+.main{position:relative;border-radius:22px 22px 0 0;padding:22px 20px 18px;filter:drop-shadow(0 8px 16px rgba(17,19,34,.13));
+ background:radial-gradient(circle at 0 100%,transparent 13px,#fff 13.5px) bottom left/50.5% 100% no-repeat,radial-gradient(circle at 100% 100%,transparent 13px,#fff 13.5px) bottom right/50.5% 100% no-repeat}
+.stub{position:relative;border-radius:0 0 22px 22px;padding:20px 20px 30px;display:flex;align-items:center;gap:16px;filter:drop-shadow(0 8px 16px rgba(17,19,34,.13));transform-origin:0 0;
+ background:radial-gradient(circle at 0 0,transparent 13px,#fff 13.5px) top left/50.5% 100% no-repeat,radial-gradient(circle at 100% 0,transparent 13px,#fff 13.5px) top right/50.5% 100% no-repeat}
+.stub::before{content:"";position:absolute;left:20px;right:20px;top:-1px;height:2px;background:repeating-linear-gradient(90deg,#CFCBC2 0 7px,transparent 7px 13px)}
+.ph{display:flex;justify-content:space-between;align-items:center}
+.ph .brand{font-size:19px}
+.ph .bp{font:700 12px/1 var(--mono);letter-spacing:.2em;color:var(--mute)}
+.od{display:flex;align-items:center;margin:20px 0 16px}
+.od>div:not(.fly){flex:none}
+.od b{display:block;font:800 52px/1 var(--lat);letter-spacing:-.01em}
+.od span{display:block;font-size:16px;color:var(--mute);margin-top:6px}
+.od .r{text-align:right}
+.od .fly{flex:1;display:flex;align-items:center;gap:8px;padding:0 12px 22px;color:var(--co);font-size:24px}
+.od .fly i{flex:1;height:2px;background:repeating-linear-gradient(90deg,#D3D0C8 0 5px,transparent 5px 10px)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding-top:16px;border-top:1px solid var(--line)}
+.pg span{display:block;font:700 12px/1 var(--mono);letter-spacing:.16em;color:var(--mute)}
+.pg b{display:block;font:700 21px/1.25 var(--zh);margin-top:6px}
+.pg b.pk{color:var(--pink)}
+.bar{flex:1;height:58px}
+.bar svg{display:block;width:100%;height:100%}
+.stub .seatbig{flex:none;text-align:right}
+.stub .seatbig span{display:block;font:700 12px/1 var(--mono);letter-spacing:.16em;color:var(--mute)}
+.stub .seatbig b{display:block;font:800 40px/1 var(--lat);color:var(--pink);margin-top:6px}
+.stub .fine{position:absolute;left:20px;bottom:11px;font:600 10px/1 var(--mono);letter-spacing:.14em;color:var(--mute)}
+.back{display:none}
+.main.flipped .front{display:none}.main.flipped .back{display:block}
+.back .lab{margin-bottom:14px}
+.back p{margin:0 0 6px;font:500 20px/1.55 var(--zh)}
+.back p b{font-weight:700;color:var(--pink)}
+.back .sig{text-align:right;color:var(--mute);margin-top:14px;font-size:18px}
+.back p.fu{animation-duration:.7s}
+
+/* motion: ripple on every press, huge emoji, confetti */
+.ripple{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid var(--co);pointer-events:none;z-index:20;animation:rip .55s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(5.5);opacity:0;border-width:1px}}
+.emo{position:fixed;left:0;top:0;pointer-events:none;z-index:15;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;will-change:transform,opacity}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:14}
+html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
+html.still .seat.free{box-shadow:inset 0 0 0 3px var(--pink),0 0 0 8px rgba(255,79,154,.16)}
+
+/* short phones: tighten, never overlap */
+@media (max-height:760px){.cap{min-height:78px;margin-top:10px}.king{width:74px}.cap.big .king{width:150px}.line{font-size:18px}.fl.xl{--w:110px;--h:124px;--f:84px}.btn{height:66px;font-size:23px}.btn.ghost{height:54px}.bag{height:84px}.h{font-size:40px;margin-bottom:12px}.main{padding:18px 18px 14px}.od{margin:14px 0 12px}.od b{font-size:46px}.pg{gap:10px 12px;padding-top:12px}.scr{padding-top:12px}.seat{height:48px;line-height:48px}.grid{gap:8px}.cabin{padding-top:32px}}
+</style></head>
+<body>
+<template id="ringT"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-78.13 -153.67 160.73 148.78" width="240" height="222.16" style="display:block;overflow:visible"><title>King 國王</title><defs><linearGradient id="holo-ring1" gradientUnits="userSpaceOnUse" x1="-60" y1="-70" x2="60" y2="70"><stop offset="0" stop-color="#ffb8e0"/><stop offset="0.2" stop-color="#b5dcff"/><stop offset="0.4" stop-color="#bdf5cf"/><stop offset="0.6" stop-color="#ffe98f"/><stop offset="0.8" stop-color="#d3b8ff"/><stop offset="1" stop-color="#ffb8e0"/></linearGradient></defs><g transform="translate(4 5)" fill="#141414" stroke="#141414" stroke-linejoin="round"><g transform="matrix(0.99 -0.11 0.11 1 0.02 -73.5)"><path d="M-68 0A68 16.67 0 0 1 68 0" fill="none" stroke-width="24.8" stroke-linecap="round"/></g><g transform="matrix(0.81 0.58 -0.58 0.82 0.02 -73.5)"><path d="M-68 0A68 18.5 0 0 1 68 0" fill="none" stroke-width="24.8" stroke-linecap="round"/></g><g transform="matrix(0.99 0 0 1.01 0.02 -77.62)"><path d="M-36.72 6.8a36.72 36.72 0 1 0 73.44 0a36.72 36.72 0 1 0 -73.44 0Z" stroke-width="12"/><path d="M-19.5 -41.62h8.1v8.1h-8.1zM-3.9 -41.62h8.1v8.1h-8.1zM11.7 -41.62h8.1v8.1h-8.1zM-19.5 -33.82h8.1v8.1h-8.1zM-11.7 -33.82h8.1v8.1h-8.1zM3.9 -33.82h8.1v8.1h-8.1zM11.7 -33.82h8.1v8.1h-8.1zM-19.5 -26.02h8.1v8.1h-8.1zM-11.7 -26.02h8.1v8.1h-8.1zM-3.9 -26.02h8.1v8.1h-8.1zM3.9 -26.02h8.1v8.1h-8.1zM11.7 -26.02h8.1v8.1h-8.1z" stroke-width="12"/></g><g transform="matrix(0.99 -0.11 0.11 1 0.02 -73.5)"><path d="M68 0A68 16.67 0 0 1 -68 0" fill="none" stroke-width="24.8" stroke-linecap="round"/></g><g transform="matrix(0.81 0.58 -0.58 0.82 0.02 -73.5)"><path d="M68 0A68 18.5 0 0 1 -68 0" fill="none" stroke-width="24.8" stroke-linecap="round"/></g><g transform="matrix(0.99 0 0 1.01 58.21 -125.62)"><path d="M4.14 -18.86L-11.5 2.3L-2.3 2.3L-7.82 19.32L11.5 -4.14L2.3 -4.14Z" stroke-width="12"/></g></g><g fill="#fff" stroke="#fff" stroke-linejoin="round"><g transform="matrix(0.99 -0.11 0.11 1 0.02 -73.5)"><path d="M-68 0A68 16.67 0 0 1 68 0" fill="none" stroke-width="24.8" stroke-linecap="round"/></g><g transform="matrix(0.81 0.58 -0.58 0.82 0.02 -73.5)"><path d="M-68 0A68 18.5 0 0 1 68 0" fill="none" stroke-width="24.8" stroke-linecap="round"/></g><g transform="matrix(0.99 0 0 1.01 0.02 -77.62)"><path d="M-36.72 6.8a36.72 36.72 0 1 0 73.44 0a36.72 36.72 0 1 0 -73.44 0Z" stroke-width="12"/><path d="M-19.5 -41.62h8.1v8.1h-8.1zM-3.9 -41.62h8.1v8.1h-8.1zM11.7 -41.62h8.1v8.1h-8.1zM-19.5 -33.82h8.1v8.1h-8.1zM-11.7 -33.82h8.1v8.1h-8.1zM3.9 -33.82h8.1v8.1h-8.1zM11.7 -33.82h8.1v8.1h-8.1zM-19.5 -26.02h8.1v8.1h-8.1zM-11.7 -26.02h8.1v8.1h-8.1zM-3.9 -26.02h8.1v8.1h-8.1zM3.9 -26.02h8.1v8.1h-8.1zM11.7 -26.02h8.1v8.1h-8.1z" stroke-width="12"/></g><g transform="matrix(0.99 -0.11 0.11 1 0.02 -73.5)"><path d="M68 0A68 16.67 0 0 1 -68 0" fill="none" stroke-width="24.8" stroke-linecap="round"/></g><g transform="matrix(0.81 0.58 -0.58 0.82 0.02 -73.5)"><path d="M68 0A68 18.5 0 0 1 -68 0" fill="none" stroke-width="24.8" stroke-linecap="round"/></g><g transform="matrix(0.99 0 0 1.01 58.21 -125.62)"><path d="M4.14 -18.86L-11.5 2.3L-2.3 2.3L-7.82 19.32L11.5 -4.14L2.3 -4.14Z" stroke-width="12"/></g></g><g transform="matrix(0.99 -0.11 0.11 1 0.02 -73.5)"><g fill="none"><path d="M-68 0A68 16.67 0 0 1 68 0" stroke="#141414" stroke-width="12.8"/><path d="M-68 0A68 16.67 0 0 1 68 0" stroke="#1b24b4" stroke-width="8.8"/></g></g><g transform="matrix(0.81 0.58 -0.58 0.82 0.02 -73.5)"><g fill="none"><path d="M-68 0A68 18.5 0 0 1 68 0" stroke="#141414" stroke-width="12.8"/><path d="M-68 0A68 18.5 0 0 1 68 0" stroke="#1b24b4" stroke-width="8.8"/></g></g><g transform="matrix(0.99 0 0 1.01 0.02 -77.62)"><path d="M-36.72 6.8a36.72 36.72 0 1 0 73.44 0a36.72 36.72 0 1 0 -73.44 0Z" fill="#141414"/><path d="M-19.5 -41.62h8.1v8.1h-8.1zM-3.9 -41.62h8.1v8.1h-8.1zM11.7 -41.62h8.1v8.1h-8.1zM-19.5 -33.82h8.1v8.1h-8.1zM-11.7 -33.82h8.1v8.1h-8.1zM3.9 -33.82h8.1v8.1h-8.1zM11.7 -33.82h8.1v8.1h-8.1zM-19.5 -26.02h8.1v8.1h-8.1zM-11.7 -26.02h8.1v8.1h-8.1zM-3.9 -26.02h8.1v8.1h-8.1zM3.9 -26.02h8.1v8.1h-8.1zM11.7 -26.02h8.1v8.1h-8.1z" fill="#141414"/><path d="M-3.9 -33.82h8.1v8.1h-8.1z" fill="#1F2BFF"/></g><g transform="matrix(0.99 0 0 1.01 0.02 -76.25)"><g transform="translate(-17.59 0)"><g opacity="1"><g transform="translate(2.88 -0.61)"><path d="M-7.65 -7.65L7.65 -7.65L7.65 7.65L-7.65 7.65Z" fill="#fff"/><path d="" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g><path d="M-13.01 5.35Q0 -13.77 13.01 5.35" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><path d="M0 -19.89C0.8 -6.36 6.36 -0.8 19.89 0C6.36 0.8 0.8 6.36 0 19.89C-0.8 6.36 -6.36 0.8 -19.89 0C-6.36 -0.8 -0.8 -6.36 0 -19.89Z" fill="#fff" stroke="none" stroke-width="2" stroke-linejoin="round" opacity="0" transform="scale(1) rotate(88)"/></g><g transform="translate(17.59 0)"><g opacity="1"><g transform="translate(2.88 -0.61)"><path d="M-7.65 -7.65L7.65 -7.65L7.65 7.65L-7.65 7.65Z" fill="#fff"/><path d="" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g><path d="M-13.01 5.35Q0 -13.77 13.01 5.35" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><path d="M0 -19.89C0.8 -6.36 6.36 -0.8 19.89 0C6.36 0.8 0.8 6.36 0 19.89C-0.8 6.36 -6.36 0.8 -19.89 0C-6.36 -0.8 -0.8 -6.36 0 -19.89Z" fill="#fff" stroke="none" stroke-width="2" stroke-linejoin="round" opacity="0" transform="scale(1.03) rotate(88)"/></g><path d="M0 -10C4.5 -2 6.5 1 6.5 4.5A6.5 6.5 0 0 1 -6.5 4.5C-6.5 1 -4.5 -2 0 -10Z" fill="#99edff" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" opacity="0" transform="translate(-26.77 12.24) scale(0.6)"/><path d="M0 -10C4.5 -2 6.5 1 6.5 4.5A6.5 6.5 0 0 1 -6.5 4.5C-6.5 1 -4.5 -2 0 -10Z" fill="#99edff" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" opacity="0" transform="translate(26.77 12.24) scale(0.6)"/></g><g transform="matrix(0.99 -0.11 0.11 1 0.02 -73.5)"><g fill="none"><path d="M68 0A68 16.67 0 0 1 -68 0" stroke="#141414" stroke-width="12.8"/><path d="M68 0A68 16.67 0 0 1 -68 0" stroke="#1F2BFF" stroke-width="8.8"/></g></g><g transform="matrix(0.81 0.58 -0.58 0.82 0.02 -73.5)"><g fill="none"><path d="M68 0A68 18.5 0 0 1 -68 0" stroke="#141414" stroke-width="12.8"/><path d="M68 0A68 18.5 0 0 1 -68 0" stroke="#1F2BFF" stroke-width="8.8"/></g></g><g transform="matrix(0.99 0 0 1.01 58.21 -125.62)"><path d="M7.64 -15.86L-8 5.3L1.2 5.3L-4.32 22.32L15 -1.14L5.8 -1.14Z" fill="#1F2BFF"/><path d="M4.14 -18.86L-11.5 2.3L-2.3 2.3L-7.82 19.32L11.5 -4.14L2.3 -4.14Z" fill="#FF8200" stroke="#141414" stroke-width="2.4" stroke-linejoin="round"/></g></svg></template>
+<div class="col" id="col">
+  <header class="top"><div class="brand"><em>心動</em>航空</div><div class="route">TPE → <b id="dst">???</b></div></header>
+  <div class="prog"><i id="prog"></i></div>
+  <div class="cap big" id="cap"><div class="king pop" id="king"></div><div class="line" id="line"></div></div>
+
+  <!-- 1. his AI checks her in -->
+  <section class="scr on" id="s-intro">
+    <div class="chat" id="chat"></div>
+    <div class="sp"></div>
+    <div class="field pre" id="field">
+      <div class="lab"><span>旅客姓名</span><span>PASSENGER</span></div>
+      <div class="val"><span id="pname"></span><i class="caret"></i></div>
+      <div class="note pre" id="pnote">（他堅持要這樣填）</div>
+    </div>
+    <div class="sp"></div>
+    <button class="btn pre" id="bStart">開始報到</button>
+  </section>
+
+  <!-- 2. the mystery destination -->
+  <section class="scr" id="s-dest">
+    <div class="board" id="dBoard">
+      <div class="lab"><span>目的地</span><span>DESTINATION</span></div>
+      <div class="city" id="dCity"></div>
+      <div class="codes" id="dCodes"><span class="from">TPE</span><span class="pl">✈︎</span></div>
+      <div class="bdate" id="dDate"><span class="k">出發</span></div>
+    </div>
+    <div class="cityline" id="cityLine"><div class="guess">猜猜看，他要帶妳去哪？</div></div>
+    <div class="sp"></div>
+    <button class="btn" id="bReveal">揭曉</button>
+  </section>
+
+  <!-- 3. only one seat left -->
+  <section class="scr" id="s-seat">
+    <div class="cabin"><div class="front">機頭 FRONT</div><div class="grid" id="grid"></div></div>
+    <div class="smsg" id="smsg"><div class="in"><small>其他位子都有人坐了。</small><b class="co">剩下的那個，在他旁邊。</b></div></div>
+    <div class="sp"></div>
+    <button class="btn pre" id="bToBag">託運行李 →</button>
+  </section>
+
+  <!-- 4. what she brings -->
+  <section class="scr" id="s-bag">
+    <div id="bags"></div>
+    <div class="sp"></div>
+    <button class="btn" id="bToGo" disabled>挑一樣再走</button>
+  </section>
+
+  <!-- 5. go, or "later" (which is also this weekend) -->
+  <section class="scr" id="s-go">
+    <h1 class="h">確認<em>出發</em>嗎？</h1>
+    <div class="board fb2" id="gBoard">
+      <div class="r2"><div><span class="k2">航班</span><span class="v2">心動 <i>520</i></span></div><div><span class="k2">目的地</span><span class="v2">花蓮 <i>HUN</i></span></div></div>
+      <div class="rf" id="gDate"><span class="k2">日期</span></div>
+      <div class="rf" id="gTime"><span class="k2">時間</span></div>
+      <div class="rs"><span class="k2">狀態</span><span class="stat" id="gStat">準時</span></div>
+    </div>
+    <div class="count" id="gCount"></div>
+    <div class="sp"></div>
+    <button class="btn" id="bGo">出發 ✈︎</button>
+    <button class="btn ghost" id="bLater">改天</button>
+  </section>
+
+  <!-- 6. the pass prints, tears, turns over -->
+  <section class="scr" id="s-pass">
+    <div class="printer"><div class="slot"></div><div class="feed" id="feed"><div class="pass" id="pass">
+      <div class="main" id="pmain">
+        <div class="front">
+          <div class="ph"><span class="brand"><em>心動</em>航空</span><span class="bp">BOARDING PASS</span></div>
+          <div class="od"><div><b>TPE</b><span>台北</span></div><div class="fly"><i></i>✈︎<i></i></div><div class="r"><b>HUN</b><span>花蓮</span></div></div>
+          <div class="pg">
+            <div><span>旅客</span><b>他最愛的人</b></div><div><span>航班</span><b>心動 520</b></div>
+            <div><span>日期</span><b id="pDate">12/05（六）</b></div><div><span>登機</span><b>08:20</b></div>
+            <div><span>登機門</span><b class="pk">他身邊</b></div><div><span>艙等</span><b>兩人艙</b></div>
+          </div>
+        </div>
+        <div class="back" id="pback">
+          <div class="lab"><span>他寫在背面</span><span>NOTE</span></div>
+          <p>這週末什麼都不用準備，</p>
+          <p>行程我排好了，<br>妳只要負責<b>睡飽</b>。</p>
+          <p>靠窗給妳，零食給妳，<br>外套也給妳。</p>
+          <p>我只要坐<b>妳旁邊</b>就好。</p>
+          <p class="sig">—— 他（已經在收行李了）</p>
+        </div>
+      </div>
+      <div class="stub" id="stub"><div class="bar" id="bar"></div><div class="seatbig"><span>座位</span><b>12A</b></div><div class="fine">心動 520・不可退票</div></div>
+    </div></div></div>
+    <div class="sp"></div>
+    <button class="btn pre" id="bTear">撕下票根，登機 ✈︎</button>
+    <button class="btn ink pre" id="bShare" style="display:none">傳給閨蜜炫耀一下 💅</button>
+  </section>
+
+  <div class="made">MADE WITH <b>ATTUNELY</b></div>
+</div>
+<canvas id="fx"></canvas>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const Q = new URLSearchParams(location.search), STILL = Q.has('still'), DEMO = Q.get('demo');
+if (STILL) document.documentElement.classList.add('still');
+let FF = !!DEMO && DEMO !== 'intro';                       // fast-forward while a demo jumps ahead
+const fast = () => FF || STILL;
+const wait = ms => new Promise(r => setTimeout(r, fast() ? 0 : ms));
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const A = (el, kf, o) => { const a = el.animate(kf, o); if (fast()) a.finish(); return a; };
+const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+// ---------- this weekend ----------
+const today = new Date(), dow = today.getDay();
+const SAT = new Date(today); SAT.setDate(today.getDate() + (dow === 0 ? 6 : 6 - dow));
+const MD = d => String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+const DATE = MD(SAT), TIME = '08:20';
+$('#pDate').textContent = DATE + '（六）';
+
+// ---------- the King: the captain of this flight ----------
+const king = $('#king');
+king.innerHTML = '<div class="bob">' + $('#ringT').innerHTML + '</div>';
+const K = (() => {
+  const svg = king.querySelector('svg'); svg.removeAttribute('width'); svg.removeAttribute('height');
+  const eyes = $$('#king g[transform="translate(-17.59 0)"], #king g[transform="translate(17.59 0)"]').map(g => ({ sq: g.children[0], arc: g.children[1], star: g.children[2] }));
+  const tears = $$('#king path[fill="#99edff"]');
+  { const bolt = svg.lastElementChild, w = document.createElementNS('http://www.w3.org/2000/svg', 'g'); w.setAttribute('class', 'zap'); svg.insertBefore(w, bolt); w.appendChild(bolt); }
+  const st = { face: 'neutral', gx: 0, gy: 0, tx: 0, ty: 0, blink: 0, s: 1 };
+  function face(f) {
+    st.face = f;
+    eyes.forEach((e, i) => {
+      const happy = f === 'happy' || (f === 'wink' && i === 0);
+      e.sq.setAttribute('opacity', f === 'star' || happy ? 0 : 1);
+      e.arc.setAttribute('opacity', happy ? 1 : 0);
+      e.star.setAttribute('opacity', f === 'star' ? 1 : 0);
+    });
+    tears.forEach(t => t.setAttribute('opacity', f === 'sad' ? 1 : 0));
+  }
+  (function tick(now) {
+    st.gx += (st.tx - st.gx) * .18; st.gy += (st.ty - st.gy) * .18;
+    const target = st.face === 'surprised' ? 1.3 : 1; st.s += (target - st.s) * .2;
+    eyes.forEach(e => {
+      e.sq.setAttribute('transform', `translate(${(st.gx + 2.88).toFixed(2)} ${(st.gy - .61).toFixed(2)}) scale(${st.s.toFixed(3)} ${(st.s * (1 - st.blink)).toFixed(3)}) translate(-2.88 .61)`);
+      e.star.setAttribute('transform', `scale(${(1 + .1 * Math.sin(now / 120)).toFixed(3)}) rotate(${((now / 6) % 360).toFixed(1)})`);
+    });
+    requestAnimationFrame(tick);
+  })(performance.now());
+  (async function blink() { for (;;) { await new Promise(r => setTimeout(r, rnd(1800, 3800))); if (STILL) continue; for (const v of [.5, 1, 1, .5, 0]) { st.blink = v; await new Promise(r => setTimeout(r, 36)); } } })();
+  let px = 0, py = 0, moved = 0;
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; moved = performance.now(); });
+  setInterval(() => {
+    if (performance.now() - moved < 1800) { const r = king.getBoundingClientRect(), dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * .55), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 240); st.tx = dx / d * 4.2 * k; st.ty = dy / d * 3 * k; }
+    else if (Math.random() < .12) { st.tx = rnd(-4, 4); st.ty = rnd(-2.5, 1.5); }
+  }, 120);
+  const act = (cls, ms = 1700) => { king.classList.remove('wave', 'nod', 'jump', 'shake'); void king.offsetWidth; king.classList.add(cls); clearTimeout(act.t); act.t = setTimeout(() => king.classList.remove(cls), ms); };
+  face('neutral');
+  return { face, act, st };
+})();
+king.addEventListener('animationend', e => { if (e.animationName === 'kpop') king.classList.remove('pop'); });
+const moodFor = (f, ms = 1400) => { K.face(f); clearTimeout(moodFor.t); moodFor.t = setTimeout(() => K.face('neutral'), fast() ? 0 : ms); };
+
+// the captain's line next to him: typing, then the words
+async function say(text, ms = 520) {
+  const l = $('#line');
+  l.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; replay(l, 'pop');
+  await wait(ms); l.innerHTML = text.replace(/\n/g, '<br>'); K.act('nod', 900);
+}
+
+// ---------- motion helpers ----------
+addEventListener('pointerdown', e => { const r = document.createElement('div'); r.className = 'ripple'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 600); });
+function emo(ch, x, y, size = 150, o = {}) {
+  if (fast()) return;
+  const e = document.createElement('div'); e.className = 'emo'; e.textContent = ch; e.style.fontSize = size + 'px'; document.body.appendChild(e);
+  const r0 = o.rot ?? rnd(-16, 16), dx = o.dx ?? rnd(-40, 40), dy = o.dy ?? -rnd(60, 140), T = o.dur ?? 1500;
+  const at = (sx, sy, sc, rot, op) => ({ transform: `translate(${x - size / 2 + sx}px,${y - size / 2 + sy}px) scale(${sc}) rotate(${rot}deg)`, opacity: op });
+  e.animate([at(0, 0, 0, r0 - 30, 1), at(dx * .15, dy * .1, 1.3, r0 + 8, 1), at(dx * .3, dy * .25, .95, r0 - 4, 1), at(dx * .5, dy * .45, 1.05, r0, 1), at(dx, dy, .9, r0 + 6, 0)],
+    { duration: T, easing: 'cubic-bezier(.2,.9,.3,1)', delay: o.delay || 0, fill: 'both' }).onfinish = () => e.remove();
+}
+function emoWave(chars, n = 16) {
+  for (let i = 0; i < n; i++) {
+    const x = rnd(innerWidth * .04, innerWidth * .96), size = rnd(100, 230);
+    emo(chars[i % chars.length], x, innerHeight + size * .3, size, { dy: -rnd(innerHeight * .6, innerHeight * 1.0), dx: rnd(-80, 80), dur: rnd(1800, 2700), delay: i * 65 });
+  }
+}
+const at = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+// confetti: paper bits in the carrier colours
+const fx = $('#fx'), g = fx.getContext('2d'); let parts = [], running = false;
+const size = () => { fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; }; size(); addEventListener('resize', size);
+const COL = ['#1F2BFF', '#FF4F9A', '#FFB21E', '#111322', '#F5EEDB'];
+function burst(x, y, n = 120, spread = Math.PI, cols = COL) {
+  if (fast()) return;
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + rnd(-spread / 2, spread / 2), v = rnd(5, 16);
+    parts.push({ x: x + rnd(-10, 10), y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rnd(1, 4), s: rnd(5, 10), c: cols[i % cols.length], r: rnd(0, 6), vr: rnd(-.25, .25), life: 1 }); }
+  if (!running) { running = true; requestAnimationFrame(draw); }
+}
+function draw() {
+  const d = devicePixelRatio; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.y < innerHeight + 40 && p.life > 0);
+  for (const p of parts) { p.vy += .4; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.vy > 0) p.life -= .004;
+    g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); g.restore(); }
+  if (parts.length) requestAnimationFrame(draw); else { running = false; g.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+// ---------- split-flap ----------
+function mkFlap(host, cls, ch = ' ') {
+  const d = document.createElement('div'); d.className = 'fl ' + cls;
+  d.innerHTML = '<i class="tt"><s></s></i><i class="bb"><s></s></i><i class="ft"><s></s></i><i class="fb"><s></s></i>';
+  const [t, b, ft, fb] = [...d.children].map(x => x.firstChild), o = { d, t, b, ft, fb, ch: null };
+  setF(o, ch); host.appendChild(d); return o;
+}
+function setF(o, ch) { o.ch = ch; o.t.textContent = o.b.textContent = o.ft.textContent = o.fb.textContent = ch; }
+function flip(o, ch, dur = 90) {
+  if (o.ch === ch) return Promise.resolve();
+  if (fast()) { setF(o, ch); return Promise.resolve(); }
+  const cur = o.ch; o.ch = ch;
+  o.t.textContent = ch; o.b.textContent = cur; o.ft.textContent = cur; o.fb.textContent = ch;
+  o.ft.parentNode.animate([{ transform: 'rotateX(0)', filter: 'brightness(1)' }, { transform: 'rotateX(-90deg)', filter: 'brightness(.5)' }], { duration: dur, easing: 'ease-in' }).onfinish = () => { o.ft.textContent = o.ch; };
+  const a = o.fb.parentNode.animate([{ transform: 'rotateX(90deg)', filter: 'brightness(1.6)' }, { transform: 'rotateX(-10deg)', offset: .7 }, { transform: 'rotateX(0)', filter: 'brightness(1)' }], { duration: dur * 1.4, delay: dur, easing: 'ease-out', fill: 'backwards' });
+  return new Promise(r => a.onfinish = () => { o.b.textContent = o.ch; o.fb.textContent = o.ch; r(); });
+}
+const flipRow = (cells, str, dur, gap = 40) => Promise.all(cells.map((c, i) => wait(i * gap).then(() => flip(c, str[i], dur))));
+function digitRow(host, str, cls) {  // digits flip, separators stay put
+  return [...str].map(ch => /\d/.test(ch) ? mkFlap(host, cls + ' lat', ch) : (mkFlap(host, cls + ' lat sep', ch), null)).filter(Boolean);
+}
+
+// ---------- screens ----------
+const STEPS = ['s-intro', 's-dest', 's-seat', 's-bag', 's-go', 's-pass'];
+function capMode(big) {
+  const cap = $('#cap'); if (cap.classList.contains('big') === big) return;
+  const a = king.getBoundingClientRect(); cap.classList.toggle('big', big); const b = king.getBoundingClientRect();
+  A(king, [{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width})` }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.3,1.25,.5,1)' });
+}
+function show(id) {
+  $$('.scr').forEach(s => s.classList.toggle('on', s.id === id));
+  $('#prog').style.width = (STEPS.indexOf(id) / (STEPS.length - 1) * 100) + '%';
+  capMode(id === 's-intro');
+  [...$('#' + id).children].filter(c => !c.classList.contains('sp') && !c.classList.contains('pre')).forEach((c, i) => { c.style.animationDelay = (i * 90) + 'ms'; replay(c, 'fu'); });
+}
+const reveal = (el, delay = 0) => { el.classList.remove('pre'); el.style.animationDelay = delay + 'ms'; replay(el, 'fu'); };
+
+// ---------- 1. intro ----------
+const introP = (async () => {
+  await wait(700); K.act('wave', 1700);
+  const box = $('#chat');
+  for (const t of ['嗨，我是他的 AI 👋', '他偷偷訂了一趟週末小旅行，', '報到手續，我來幫妳辦。']) {
+    const b = document.createElement('div'); b.className = 'b'; b.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; box.appendChild(b);
+    await wait(760); b.textContent = t; K.act('nod', 900); await wait(420);
+  }
+  await wait(200); reveal($('#field'));
+  await wait(500);
+  for (const ch of '他最愛的人') { $('#pname').textContent += ch; await wait(120); }
+  await wait(250); reveal($('#pnote')); moodFor('wink', 1200);
+  await wait(450); reveal($('#bStart'));
+})();
+
+// ---------- 2. destination ----------
+const CITIES = [['東京', 'NRT'], ['巴黎', 'CDG'], ['冰島', 'KEF'], ['火星', 'MRS'], ['首爾', 'ICN'], ['澎湖', 'MZG'], ['紐約', 'JFK'], ['他家', 'HIS'], ['大阪', 'KIX'], ['綠島', 'GNI'], ['月球', 'MON'], ['峇里', 'DPS']];
+const city = [mkFlap($('#dCity'), 'xl', '？'), mkFlap($('#dCity'), 'xl', '？')];
+const codes = [0, 1, 2].map(() => mkFlap($('#dCodes'), 'm lat', '?'));
+const dTiles = digitRow((() => { const h = document.createElement('div'); h.style.display = 'flex'; h.style.gap = '4px'; $('#dDate').appendChild(h); return h; })(), '--/--'.replace(/-/g, '0'), 's');
+dTiles.forEach(o => setF(o, '–'));
+{ const v = document.createElement('span'); v.className = 'v'; v.textContent = '週六'; $('#dDate').appendChild(v); }
+let wildT = null, ci = 0;
+function wild() {
+  if (STILL || FF) { setF(city[0], '冰'); setF(city[1], '島'); codes.forEach((c, i) => setF(c, 'KEF'[i])); return; }
+  wildT = setInterval(() => { const [n, c] = CITIES[ci++ % CITIES.length]; flipRow(city, n, 62, 30); flipRow(codes, c, 50, 25); }, 280);
+}
+let revealed = false;
+const H = {};
+H.start = async () => {
+  show('s-dest'); K.face('neutral'); wild();
+  await say('目的地先保密，\n妳按了才停。');
+};
+H.reveal = async () => {
+  if (revealed) { return H.toSeat(); }
+  revealed = true; clearInterval(wildT); $('#bReveal').disabled = true;
+  moodFor('surprised', 2600);
+  for (const [d, k] of [[90, 0], [120, 1], [160, 2]]) { const [n, c] = CITIES[(ci + k) % CITIES.length]; flipRow(city, n, d, 40); flipRow(codes, c, d * .8, 30); await wait(d * 2.6 + 80); }
+  await flip(city[0], '花', 210); await wait(90); await flip(city[1], '蓮', 230);
+  await flipRow(codes, 'HUN', 150, 90);
+  $('#dst').textContent = 'HUN'; A($('#dst'), [{ transform: 'scale(1.6)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,1.8,.5,1)' });
+  A($('#dBoard'), [{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+  { const [x, y] = at($('#dCity')); emo('🌊', x - 60, y, 230, { dy: -200, dur: 1800 }); emo('⛰️', x + 90, y + 10, 170, { dy: -170, delay: 150 }); burst(x, y - 40, 110); }
+  K.face('happy'); K.act('jump', 1700);
+  $('#cityLine').innerHTML = '<b>花蓮・兩天一夜</b><span>看海、吃宵夜，什麼都不用想。</span>'; replay($('#cityLine'), 'fu');
+  say('花蓮！妳說過想看海，\n他都記得。');
+  for (let i = 0; i < 5 && !fast(); i++) { dTiles.forEach(o => flip(o, String(Math.floor(Math.random() * 10)), 45)); await wait(130); }
+  await flipRow(dTiles, DATE.replace('/', ''), 120, 80);
+  $('#bReveal').textContent = '選座位 →'; $('#bReveal').disabled = false; replay($('#bReveal'), 'fu');
+  setTimeout(() => K.face('neutral'), fast() ? 0 : 1800);
+};
+$('#bStart').onclick = () => H.start();
+$('#bReveal').onclick = () => H.reveal();
+
+// ---------- 3. seats ----------
+const WHO = ['他的心', '他對妳的想念', '他排了三天的行程', '他買給妳的零食', '他的緊張', '他的外套（等等給妳）', '他偷存的妳的照片', '他練了很久的冷笑話'];
+const NOPE = ['💓', '🥺', '🗺️', '🍫', '😳', '🧥', '📸', '🤭'];
+const grid = $('#grid');
+grid.innerHTML = '<span class="h">A</span><span class="h">B</span><span></span><span class="h">C</span><span class="h">D</span>';
+let free, seatDone = false, nopeN = 0;
+for (const row of [11, 12, 13, 14]) {
+  ['A', 'B', '', 'C', 'D'].forEach(c => {
+    if (!c) { const s = document.createElement('span'); s.className = 'rn'; s.textContent = row; grid.appendChild(s); return; }
+    const s = document.createElement('button'); s.className = 'seat'; s.dataset.id = row + c;
+    if (row === 12 && c === 'B') { s.classList.add('him'); s.textContent = '他'; }
+    else if (row === 12 && c === 'A') { s.classList.add('free'); s.textContent = '妳'; free = s; }
+    s.onclick = () => H.tapSeat(s); grid.appendChild(s);
+  });
+}
+const smsg = (small, big, cls = '') => { $('#smsg').innerHTML = `<div class="in"><small>${small}</small><b class="${cls}">${big}</b></div>`; };
+H.toSeat = async () => { show('s-seat'); await say('座位幫妳看了，\n只剩一個。'); };
+H.tapSeat = async s => {
+  if (seatDone) return;
+  const [x, y] = at(s);
+  if (s.classList.contains('him')) { replay(s, 'no'); smsg('這是他的位子。', '他在等妳坐過來。'); emo('🙋‍♂️', x, y, 150, { dy: -140 }); moodFor('wink'); return; }
+  if (s !== free) {
+    const k = nopeN++ % WHO.length; replay(s, 'no'); smsg('這位子有人了：', WHO[k]);
+    emo(NOPE[k], x, y, 160, { dy: -150 }); K.act('shake', 500); moodFor('sad', 900); return;
+  }
+  seatDone = true; s.classList.remove('free'); s.classList.add('mine');
+  smsg('12A・靠窗', '他就坐妳旁邊。', 'co');
+  emo('💺', x, y, 190, { dy: -170 }); emo('💖', x + 60, y - 10, 150, { dy: -190, delay: 160 }); burst(x + 30, y, 90);
+  K.face('happy'); K.act('jump', 1700); setTimeout(() => K.face('neutral'), fast() ? 0 : 1800);
+  say('靠窗，他就在旁邊。\n剛好。');
+  await wait(400); reveal($('#bToBag'));
+};
+$('#bToBag').onclick = () => H.toBag();
+
+// ---------- 4. bags ----------
+const BAGS = [['😊', '好心情', '超重也沒關係'], ['🤳', '自拍棒', '他負責拍到妳滿意'], ['🧥', '他的外套', '海邊晚上會冷']];
+BAGS.forEach(([e, n], i) => {
+  const b = document.createElement('button'); b.className = 'bag';
+  b.innerHTML = `<span class="em">${e}</span><span class="tx"><b>${n}</b><small>點一下託運</small></span><span class="st">託運</span>`;
+  b.onclick = () => H.bag(i); $('#bags').appendChild(b);
+});
+let nBags = 0;
+H.toBag = async () => { show('s-bag'); await say('要帶什麼？\n我幫妳託運。'); };
+H.bag = async i => {
+  const b = $$('.bag')[i]; if (b.classList.contains('on')) return;
+  b.classList.add('on'); b.querySelector('small').textContent = BAGS[i][2]; b.querySelector('.st').textContent = '已託運';
+  const [x, y] = at(b.querySelector('.em'));
+  emo(BAGS[i][0], innerWidth / 2, y, 230, { dy: -220, dur: 1700 });
+  { // the item flies off to the plane (top right, where the route is)
+    if (!fast()) { const f = document.createElement('div'), [tx, ty] = at($('#dst')); f.className = 'emo'; f.textContent = BAGS[i][0]; f.style.fontSize = '50px'; document.body.appendChild(f);
+      f.animate([{ transform: `translate(${x - 25}px,${y - 25}px) scale(1)` }, { transform: `translate(${(x + tx) / 2}px,${Math.min(y, ty) - 120}px) scale(1.3) rotate(-20deg)`, offset: .5 }, { transform: `translate(${tx - 25}px,${ty - 25}px) scale(.2)`, opacity: .2 }], { duration: 900, easing: 'cubic-bezier(.4,0,.3,1)' }).onfinish = () => { f.remove(); A($('#dst'), [{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.3,1.8,.5,1)' }); }; }
+  }
+  K.face('happy'); K.act('nod', 900); setTimeout(() => K.face('neutral'), fast() ? 0 : 1100);
+  nBags++;
+  const go = $('#bToGo'); go.disabled = false; go.textContent = '下一步 →'; if (nBags === 1) replay(go, 'fu');
+  if (nBags === 3) { say('全帶了，很好。\n他已經在傻笑了。'); burst(innerWidth / 2, y, 80); }
+};
+$('#bToGo').onclick = () => H.toGo();
+
+// ---------- 5. confirm: 出發 / 改天 ----------
+const gDate = digitRow($('#gDate'), DATE, 's'), gTime = digitRow($('#gTime'), TIME, 's');
+{ const d = document.createElement('span'); d.className = 'd'; d.textContent = '這週六'; $('#gDate').appendChild(d); }
+H.toGo = async () => { show('s-go'); await say('最後一步了。'); };
+const STAT = ['已改期：還是這週末', '改好了：一樣這週六', '航班無法取消，機長是他', '系統偵測：妳其實想去', '改天＝這週六，已確認', '再按也是這週末喔'];
+const LSAY = ['好，幫妳改。', '再改一次，沒問題。', '妳按幾次都一樣啦。', '他說他會等妳。', '我可以一直改喔。', '改天，就是這週六。'];
+const LEMO = ['📅', '🙃', '👨‍✈️', '🫣', '😌', '😏'];
+let nLater = 0, busyL = false;
+H.later = async () => {
+  if (busyL) return; busyL = true;
+  const k = nLater < STAT.length ? nLater : 2 + (nLater - 2) % (STAT.length - 2); nLater++;
+  say(LSAY[k], 300); K.act('nod', 900); K.face('wink');
+  const st = $('#gStat'); st.textContent = '改期中……'; replay(st, 'pop'); replay($('#gBoard'), 'q');
+  const all = [...gDate, ...gTime];
+  for (let t = 0; t < 7 && !fast(); t++) { all.forEach(o => flip(o, String(Math.floor(Math.random() * 10)), 40)); await wait(115); }
+  const tgt = (DATE + TIME).replace(/\D/g, '');
+  await Promise.all(all.map((o, i) => wait(i * 70).then(() => flip(o, tgt[i], 110))));
+  await wait(120);
+  st.textContent = STAT[k]; replay(st, 'pop');
+  { const [x, y] = at($('#gBoard')); emo(LEMO[k], x + 90, y, 170, { dy: -170 }); }
+  $('#gCount').innerHTML = `已改期 <b>${nLater}</b> 次・日期變動 <b>0</b> 次`; replay($('#gCount'), 'fu');
+  if (nLater === 3) $('#bLater').textContent = '再改一次';
+  setTimeout(() => K.face('neutral'), fast() ? 0 : 900);
+  busyL = false;
+};
+$('#bLater').onclick = () => H.later();
+$('#bGo').onclick = () => H.go();
+
+// ---------- 6. print, tear, turn over ----------
+{ // barcode
+  let x = 0, s = ''; const W = 220; let seed = 520;
+  const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  while (x < W) { const w = 1 + Math.floor(r() * 3.2); if (r() > .42) s += `<rect x="${x}" y="0" width="${w}" height="58"/>`; x += w + 1; }
+  $('#bar').innerHTML = `<svg viewBox="0 0 ${W} 58" preserveAspectRatio="none" fill="#111322">${s}</svg>`;
+}
+H.go = async () => {
+  const [x, y] = at($('#bGo')); emo('✈️', x, y - 20, 200, { dy: -260, dx: 120, dur: 1400 });
+  show('s-pass'); K.face('happy'); setTimeout(() => K.face('neutral'), fast() ? 0 : 1200);
+  say('登機證印好了，拿去。', 900);
+  const p = $('#pass');
+  // the printer feeds it out in little pushes
+  await A(p, [{ transform: 'translateY(-101%)' }, { transform: 'translateY(-72%)', offset: .22 }, { transform: 'translateY(-70%)', offset: .3 }, { transform: 'translateY(-40%)', offset: .52 }, { transform: 'translateY(-38%)', offset: .6 }, { transform: 'translateY(-6%)', offset: .84 }, { transform: 'translateY(1.5%)', offset: .93 }, { transform: 'translateY(0)' }],
+    { duration: 2100, easing: 'linear', fill: 'backwards' }).finished;
+  $('#feed').classList.add('open');
+  reveal($('#bTear'));
+};
+let torn = false;
+H.tear = async () => {
+  if (torn) return; torn = true; $('#bTear').disabled = true;
+  const stub = $('#stub'), main = $('#pmain'), sr = stub.getBoundingClientRect();
+  // a tug, the perforation gives from the left, then it falls away
+  A(stub, [{ transform: 'none', easing: 'ease-out' }, { transform: 'translateY(6px) rotate(-1deg)', offset: .07, easing: 'ease-in-out' }, { transform: 'none', offset: .14, easing: 'ease-out' },
+    { transform: 'translate(3px,12px) rotate(4deg)', offset: .3, easing: 'ease-in-out' }, { transform: 'translate(8px,26px) rotate(8deg)', offset: .42, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translate(60px,900px) rotate(24deg)' }],
+    { duration: 1500, fill: 'forwards' });
+  A(main, [{ transform: 'none' }, { transform: 'translateY(4px)', offset: .1 }, { transform: 'none', offset: .2 }, { transform: 'translateY(-8px) scale(1.015)', offset: .45 }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+  await wait(420);
+  burst(sr.left + sr.width / 2, sr.top, 70, Math.PI * 1.6, ['#FFFFFF', '#E1DED6', '#CFCBC2', '#FF4F9A']);
+  emoWave(['✈️', '💖', '🌊', '✨', '🧳'], 18); burst(innerWidth / 2, innerHeight * .45, 140);
+  K.face('star'); K.act('jump', 1800);
+  await wait(1300);
+  A(stub, [{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
+  await A(stub, [{ height: sr.height + 'px', paddingTop: '20px', paddingBottom: '30px' }, { height: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 400, easing: 'ease-in-out', fill: 'forwards' }).finished;
+  stub.style.display = 'none';
+  // turn the pass over
+  await A(main, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0) scaleY(1.04)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished;
+  main.classList.add('flipped');
+  $$('#pback p').forEach((p, i) => { p.style.animationDelay = (250 + i * 260) + 'ms'; replay(p, 'fu'); });
+  await A(main, [{ transform: 'scaleX(0) scaleY(1.04)' }, { transform: 'scaleX(1.04)', offset: .7 }, { transform: 'scaleX(1)' }], { duration: 420, easing: 'ease-out', fill: 'forwards' }).finished;
+  K.face('happy'); say('背面他有寫字，\n給妳看。', 400);
+  $('#bTear').style.display = 'none'; $('#bShare').style.display = ''; reveal($('#bShare'), 900);
+};
+H.share = () => {
+  const [x, y] = at($('#bShare')); emo('💅', x, y - 30, 240, { dy: -260, dur: 1800 });
+  emoWave(['💅', '👑', '💖', '✈️', '🥹', '✨'], 20); burst(innerWidth / 2, innerHeight * .5, 140);
+  K.face('star'); K.act('jump', 1700); setTimeout(() => K.face('happy'), fast() ? 0 : 1700);
+  say('去炫耀吧，他准了。', 300);
+};
+$('#bTear').onclick = () => H.tear();
+$('#bShare').onclick = () => H.share();
+
+// ---------- ?demo=<step> jumps to a moment; add &still to freeze ----------
+(async () => {
+  if (!DEMO || DEMO === 'intro') return;
+  await introP;
+  const plan = [
+    ['dest', H.start], ['dest-open', H.reveal], ['seat', H.toSeat], ['seat-no', () => H.tapSeat($$('.seat')[6])], ['seat-ok', () => H.tapSeat(free)],
+    ['bag', H.toBag], ['bag-done', async () => { for (const i of [0, 1, 2]) await H.bag(i); }], ['go', H.toGo], ['later', H.later], ['later3', async () => { await H.later(); await H.later(); }],
+    ['pass', H.go], ['torn', H.tear], ['end', H.share]];
+  if (!plan.some(p => p[0] === DEMO)) { FF = false; return; }
+  for (const [k, fn] of plan) {
+    if (k === 'seat-no' && DEMO !== 'seat-no') continue;          // the refusal is its own branch
+    if (k === DEMO) { FF = false; await new Promise(r => setTimeout(r, 30)); await fn(); break; }
+    await fn();
+  }
+})();
+
+</script>
+</body></html>

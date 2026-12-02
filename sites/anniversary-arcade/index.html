@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第 365 關</title><meta name="robots" content="noindex"><meta name="theme-color" content="#07070C">
+<style>
+@font-face{font-family:"Attunely Display";src:url(../../shared/AttunelyDisplay.ttf) format("truetype");font-weight:200 900;font-display:block}
+:root{--bg:#07070C;--scr:#0D0D18;--panel:#171729;--line:#34344F;--ink:#F5F5FA;--mute:#9C9CB8;--or:#FF8200;--pk:#FF4F9A;--ac:#EEFF2D;--co:#3D4BFF;
+ --zh:"PingFang TC","Noto Sans TC",-apple-system,"Microsoft JhengHei",sans-serif;--disp:"Attunely Display","PingFang TC","Noto Sans TC",sans-serif;
+ --n:6px;--notch:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n)))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--zh);-webkit-font-smoothing:antialiased;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{display:grid;place-items:center;background:radial-gradient(60vw 70vh at 50% 50%,#12122a 0,var(--bg) 70%)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+/* the cabinet screen: a vertical phone-shaped column */
+.cab{position:relative;width:min(440px,100vw);height:min(calc(100dvh - 32px),920px);background:var(--scr);border-radius:30px;overflow:hidden;box-shadow:0 0 0 1px #23233d,0 0 0 10px #0a0a14,0 0 0 11px #1c1c33,0 40px 140px rgba(61,75,255,.22)}
+@media (max-width:520px){.cab{width:100vw;height:100dvh;border-radius:0;box-shadow:none}}
+.scan{position:absolute;inset:0;pointer-events:none;z-index:30;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),radial-gradient(130% 90% at 50% 45%,transparent 62%,rgba(0,0,0,.38) 100%)}
+.hud{position:absolute;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:6}
+.hud .k{display:flex;gap:10px;align-items:center;color:var(--mute)}.hud .v{color:var(--ink)}
+.made{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:8px;color:#5b5b78;z-index:6}.made .b{color:var(--mute)}
+.stage{position:absolute;top:58px;bottom:44px;left:0;right:0}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:4px 24px 6px;text-align:center}
+.scr.on{display:flex}
+.fl{flex:1;min-height:6px}
+.px{display:block;shape-rendering:crispEdges;overflow:visible}
+.h{margin:0;font:800 40px/1.2 var(--disp);letter-spacing:.02em;color:var(--ink);text-shadow:3px 3px 0 var(--co)}
+.t{margin:0;font:600 24px/1.5 var(--zh)}
+.m{color:var(--mute)}
+.blink{animation:blink 1.05s steps(1) infinite}
+@keyframes blink{0%{opacity:1}55%{opacity:0}}
+/* sprites */
+.spr{display:block;image-rendering:pixelated;image-rendering:crisp-edges;-webkit-user-drag:none;pointer-events:none}
+.bob{animation:bob 1s steps(1) infinite}
+@keyframes bob{0%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.jump{animation:jump .52s cubic-bezier(.3,1.5,.5,1) 3}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(0) scale(1.08,.9)}55%{transform:translateY(-36px) scale(.95,1.06)}}
+.hurt{animation:hurt .64s steps(1) 1}
+@keyframes hurt{0%{transform:translateX(-10px);opacity:1}14%{transform:translateX(10px);opacity:.15}28%{transform:translateX(-7px);opacity:1}42%{transform:translateX(5px);opacity:.15}57%{transform:translateX(-3px);opacity:1}71%{opacity:.15}86%,100%{transform:none;opacity:1}}
+/* pixel buttons: notched corners, a pressable lip */
+.pb{position:relative;flex:none;width:100%;height:80px;clip-path:var(--notch);background:var(--pk);color:#fff;font:700 27px/1 var(--zh);letter-spacing:.03em;box-shadow:inset 0 -7px 0 rgba(0,0,0,.26);display:flex;align-items:center;justify-content:center;gap:12px;transition:transform .1s,filter .12s,box-shadow .1s,flex-grow .45s cubic-bezier(.3,1.5,.5,1)}
+.pb:hover{filter:brightness(1.08)}
+.pb:active{transform:translateY(4px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.26)}
+.pb.ac{background:var(--ac);color:#141414}
+.hide{visibility:hidden}
+.pop{animation:pop .5s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:none}}
+.up{animation:up .5s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes up{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+/* dialog box: 4px pixel ring with open corners */
+.ring{box-shadow:0 -4px 0 0 var(--rc,var(--ink)),0 4px 0 0 var(--rc,var(--ink)),-4px 0 0 0 var(--rc,var(--ink)),4px 0 0 0 var(--rc,var(--ink))}
+.dlg{position:relative;flex:none;width:calc(100% - 8px);margin:4px;background:var(--panel);padding:22px 22px 26px;display:flex;gap:16px;align-items:flex-start;text-align:left}
+.dlg .tag{position:absolute;top:-4px;left:18px;transform:translateY(-100%);background:var(--ink);color:var(--scr);font:700 17px/1 var(--zh);padding:8px 11px 6px;letter-spacing:.04em}
+.dlg .txt{flex:1;font:600 24px/1.5 var(--zh);color:var(--ink);min-height:3em}
+.dlg .more{position:absolute;right:14px;bottom:10px;color:var(--ac)}
+.dlg .pt{flex:none}
+.dlg.port{align-items:center}.dlg.port .txt{font-size:23px;min-height:3em;padding-top:.75em}
+.tw span{opacity:0}.tw span.v{opacity:1}
+/* title */
+#title{cursor:pointer}
+.ttl{display:flex;align-items:center;gap:14px;margin-top:6px}
+.ttl .zh{font:800 60px/1 var(--disp);text-shadow:4px 4px 0 var(--co)}
+.ttl .num{color:var(--or);filter:drop-shadow(4px 4px 0 var(--co))}
+#title .sub{margin-top:22px;font:600 26px/1.4 var(--zh);color:var(--ink);letter-spacing:.08em}
+#title .ins{color:var(--ac)}
+#title .any{margin-top:14px;font:600 22px/1 var(--zh);color:var(--mute);letter-spacing:.1em}
+/* levels */
+.lvhead{display:flex;flex-direction:column;align-items:center;gap:12px;margin:6px 0 18px}
+.lvs{width:100%;display:flex;flex-direction:column;gap:12px}
+.lv{--rc:var(--line);width:calc(100% - 8px);height:76px;margin:4px;background:var(--panel);display:grid;grid-template-columns:58px 1fr 44px;align-items:center;padding:0 18px;text-align:left;color:var(--ink);transition:transform .1s}
+.lv .no{color:var(--mute)}.lv .nm{font:700 25px/1 var(--zh)}.lv .ic{justify-self:end}
+.lv.cur{--rc:var(--ac);animation:cur 1.1s steps(1) infinite}
+.lv.cur .no{color:var(--ac)}
+.lv.boss.cur{--rc:var(--pk)}.lv.boss.cur .no{color:var(--pk)}
+@keyframes cur{50%{--rc:#fff}}
+.lv.lock{opacity:.38;cursor:default}
+.lv.done .nm{color:#c9c9dc}
+.lv:active{transform:translateY(3px)}
+.lv .ic .spr.got{animation:pop .5s cubic-bezier(.3,1.9,.5,1) both}
+/* memory */
+#memory .lvno{color:var(--ac);margin-top:10px}
+#memory .h{margin-top:14px;font-size:46px}
+.mbox{display:grid;place-items:center;height:200px;margin-top:8px}
+.mbox>*{grid-area:1/1}
+.heart{cursor:pointer;animation:float 1.2s steps(1) infinite}
+@keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.memo{font-size:150px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.mline{min-height:2.9em;margin-top:8px;font:700 27px/1.45 var(--zh)}
+.msub{min-height:1.5em;margin-top:8px;font:600 23px/1.5 var(--zh);color:var(--ac)}
+#memHint{margin-top:6px;font:600 21px/1 var(--zh);color:var(--mute);letter-spacing:.08em}
+/* boss */
+.bhead{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
+.bhead .bn{font:800 34px/1 var(--disp);text-shadow:3px 3px 0 #5a3ddb}
+.bhead .tagb{color:var(--pk)}
+.hp{width:100%;display:flex;align-items:center;gap:14px;margin-top:18px}
+.hp .lab{color:var(--pk)}
+.bar{flex:1;height:26px;display:flex;gap:3px;padding:4px;background:#05050a;margin:3px;box-shadow:0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink),-3px 0 0 0 var(--ink),3px 0 0 0 var(--ink)}
+.bar i{flex:1;background:var(--pk);transition:background .15s}
+.bar i.off{background:#262640}
+.bar.low i:not(.off){background:var(--ac)}
+.hp .num{width:66px;display:flex;justify-content:flex-end;color:var(--ink)}
+.quote{margin-top:14px;font:600 23px/1.4 var(--zh);color:var(--mute);min-height:1.4em}
+.arena{position:relative;width:100%;flex:1;min-height:200px;display:grid;place-items:center}
+.arena>*{grid-area:1/1}
+#bossImg{cursor:pointer;animation:float 1.4s steps(1) infinite}
+#bossImg.hit{animation:bhit .28s steps(2) 1}
+@keyframes bhit{0%{transform:translate(10px,-4px)}50%{transform:translate(-8px,3px)}100%{transform:none}}
+.clear{display:flex;flex-direction:column;align-items:center;gap:16px}
+.clear .ac{color:var(--ac)}
+.dmg{position:absolute;left:50%;top:6%;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:4;font:800 24px/1 var(--zh);color:#fff;text-shadow:2px 2px 0 #000}
+.dmg .px{color:var(--ac);filter:drop-shadow(3px 3px 0 #000)}
+.dmg.crit .px{color:var(--pk)}
+.bfoot{width:100%;display:flex;align-items:flex-end;gap:14px;margin-bottom:14px}
+.bfoot .say{flex:1;text-align:left;font:600 23px/1.45 var(--zh);padding-bottom:16px;min-height:2.9em}
+.lunge{animation:lunge .3s cubic-bezier(.3,1.4,.5,1) 1}
+@keyframes lunge{40%{transform:translate(22px,-26px) scale(1.06)}}
+.proj{position:fixed;left:0;top:0;z-index:12;pointer-events:none;background:#fff;color:#141414;font:800 22px/1 var(--zh);padding:9px 12px 8px;clip-path:var(--notch)}
+/* continue */
+#continue .cont{color:var(--ac);margin-top:14px}
+#continue .h{margin-top:18px;font-size:40px}
+.cd{height:160px;display:grid;place-items:center;margin:18px 0 6px;color:var(--pk);filter:drop-shadow(6px 6px 0 var(--co))}
+.cd.tick .px{animation:tick .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes tick{0%{transform:scale(1.35)}100%{transform:none}}
+.btns{width:100%;display:flex;gap:14px}
+.btns .pb{width:auto;flex:1.6 1 0;min-width:0}
+.btns .nob{flex:1 1 0;background:#24243b;color:#c4c4dc}
+.nob .px{animation:glitch 1.6s steps(1) infinite}
+@keyframes glitch{0%{transform:none;filter:none}8%{transform:translate(-3px,1px);filter:drop-shadow(3px 0 0 #18e6ff) drop-shadow(-3px 0 0 #ff4f9a)}12%{transform:translate(2px,-1px) skewX(-12deg)}16%{transform:none;filter:none}62%{transform:translate(2px,0);filter:drop-shadow(-3px 0 0 #18e6ff) drop-shadow(3px 0 0 #ff4f9a)}66%{transform:none;filter:none}}
+.nob::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 9px,rgba(255,255,255,.06) 9px 11px);pointer-events:none}
+.cab.glitch .stage{animation:sglitch .32s steps(1) 1}
+@keyframes sglitch{0%{transform:translate(-6px,0);filter:hue-rotate(40deg)}25%{transform:translate(5px,2px);filter:none}50%{transform:translate(-3px,-2px);filter:hue-rotate(-40deg)}75%{transform:translate(2px,0);filter:none}100%{transform:none}}
+#continue .dlg{margin-top:8px;margin-bottom:22px}
+#continue .dlg .txt{min-height:3em}
+/* score */
+#score .hs{color:var(--ac);margin-top:16px}
+#score .heartbig{margin:30px 0 26px;animation:beat .8s steps(1) infinite}
+@keyframes beat{0%{transform:scale(1)}20%{transform:scale(1.07)}40%{transform:scale(1)}}
+#score .rec{font:600 22px/1 var(--zh);color:var(--mute);letter-spacing:.12em}
+.days{display:flex;align-items:flex-end;gap:12px;margin-top:16px}
+.days .px{color:var(--or);filter:drop-shadow(5px 5px 0 var(--co))}
+.days .d{font:800 50px/1 var(--disp)}
+#score .rank{margin-top:22px;font:600 23px/1.45 var(--zh)}
+#score .rank b{color:var(--ac);font-weight:700}
+/* credits */
+.roll{position:relative;width:100%;flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.rollin{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center}
+.staff{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:22px;width:100%;margin-top:22px}
+.staff .r{text-align:right;font:600 21px/1.3 var(--zh);color:var(--mute)}.staff .n{text-align:left;font:700 24px/1.3 var(--zh)}
+.msg{display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px 0}
+.msg .lab{color:var(--ac);margin-bottom:6px}
+.msg p{margin:0;font:700 27px/1.45 var(--zh)}
+.msg p.sig{margin-top:8px;font:600 23px/1 var(--zh);color:var(--mute)}
+.msg em{font-style:normal;color:var(--pk)}
+/* gift */
+#gift .rw{color:var(--ac);margin-top:16px}
+#gift .h{margin-top:16px}
+.gstage{flex:1;width:100%;display:grid;place-items:center;min-height:300px}
+.gstage>*{grid-area:1/1}
+.gbox{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.gbox.shake{animation:gshake 1.4s steps(1) infinite}
+@keyframes gshake{0%,40%,100%{transform:none}46%{transform:rotate(-3deg) translateY(-4px)}52%{transform:rotate(3deg) translateY(-4px)}58%{transform:rotate(-2deg)}64%{transform:none}}
+#giftHint{margin-top:22px;font:600 22px/1 var(--zh);color:var(--mute);letter-spacing:.1em}
+.tk{--rc:var(--ac);width:calc(100% - 8px);margin:4px;background:var(--panel);padding:26px 22px 26px;display:flex;flex-direction:column;align-items:center}
+.tk .tl{display:flex;align-items:flex-end;gap:14px}.tk .tl .h{line-height:1}
+.tk .tl .h{margin:0;font-size:44px}
+.tk .tl .px{color:var(--ac)}
+.tk .when{margin-top:20px;font:700 27px/1.3 var(--zh);color:var(--or)}
+.tk .what{margin-top:12px;font:600 23px/1.45 var(--zh)}
+.tk .cut{width:100%;height:0;border-top:4px dashed #34344f;margin:20px 0 16px}
+.tk .deal{font:700 23px/1.3 var(--zh);color:var(--ac)}
+#shareNote{height:30px;margin:10px 0 6px;font:600 20px/30px var(--zh);color:var(--mute)}
+/* fx layers */
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:35}
+.wipe{position:absolute;inset:0;z-index:40;pointer-events:none;display:flex;flex-direction:column}
+.wipe i{flex:1;background:#000;transform:scaleX(0)}
+.spark{position:fixed;width:6px;height:6px;pointer-events:none;z-index:20}
+.emo{position:fixed;left:0;top:0;pointer-events:none;z-index:25;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;will-change:transform,opacity}
+.plus,.spark{left:0;top:0}
+.plus{position:fixed;pointer-events:none;z-index:22;color:var(--ac)}
+.coin{position:fixed;left:0;top:0;pointer-events:none;z-index:26}
+canvas#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:24}
+html.still *{animation:none!important;transition:none!important}
+@media (max-height:760px){.spr.big{width:160px!important}.ttl .zh{font-size:52px}.mbox{height:170px}.memo{font-size:124px}.cd{height:130px}#score .heartbig{margin:18px 0 16px}}
+</style></head>
+<body>
+<div class="cab" id="cab">
+  <div class="hud"><div class="k"><span data-px="SCORE" data-u="2"></span><span class="v" id="hudScore"></span></div><div class="k"><span data-px="CREDIT" data-u="2"></span><span class="v" id="hudCredit"></span></div></div>
+
+  <div class="stage" id="stage">
+    <!-- 0. insert coin -->
+    <section class="scr on" id="title">
+      <div class="fl"></div>
+      <img class="spr big gen bob" id="titleSpr" data-res="80" style="width:240px" alt="">
+      <div class="ttl"><span class="zh">第</span><span class="num" data-px="365" data-u="10"></span><span class="zh">關</span></div>
+      <div class="sub">我們在一起一年了</div>
+      <div class="fl"></div>
+      <div class="ins blink" data-px="INSERT COIN" data-u="4"></div>
+      <div class="any">按任意鍵開始</div>
+      <div class="fl" style="max-height:44px"></div>
+    </section>
+
+    <!-- 1. his AI says hi -->
+    <section class="scr" id="intro">
+      <div class="fl"></div>
+      <img class="spr big gen bob" id="introSpr" data-res="80" style="width:240px" alt="">
+      <div class="fl"></div>
+      <div class="dlg ring" id="introDlg"><span class="tag">他的 AI</span><div class="txt" id="introTxt"></div><span class="more blink" data-px="▼" data-u="2"></span></div>
+      <div style="height:24px;flex:none"></div>
+      <button class="pb ac hide" id="introGo">開始遊戲 <span data-px="▶" data-u="3"></span></button>
+      <div style="height:12px;flex:none"></div>
+    </section>
+
+    <!-- 2. level select: the year's memories -->
+    <section class="scr" id="levels">
+      <div class="lvhead"><span data-px="YEAR 1" data-u="3" style="color:var(--ac)"></span><h2 class="h">選一段回憶</h2></div>
+      <div class="lvs" id="lvs"></div>
+      <div class="fl"></div>
+      <div class="dlg ring port"><img class="spr gen pt" id="lvPt" data-res="56" data-crop="2" alt=""><div class="txt" id="lvTxt"></div></div>
+      <div style="height:12px;flex:none"></div>
+    </section>
+
+    <!-- 3. a memory: tap the heart -->
+    <section class="scr" id="memory">
+      <div class="lvno" id="memNo"></div>
+      <h2 class="h" id="memName"></h2>
+      <div class="fl"></div>
+      <div class="mbox"><img class="spr heart" id="memHeart" alt=""><div class="memo hide" id="memEmo"></div></div>
+      <div class="mline" id="memLine"></div>
+      <div class="msub" id="memSub"></div>
+      <div class="fl"></div>
+      <div id="memHint" class="blink">點愛心</div>
+      <div style="height:18px;flex:none"></div>
+    </section>
+
+    <!-- 4. boss -->
+    <section class="scr" id="boss">
+      <div class="bhead"><span class="tagb" data-px="BOSS" data-u="3"></span><span class="bn">已讀不回怪</span></div>
+      <div class="hp" id="hpRow"><span class="lab" data-px="HP" data-u="3"></span><div class="bar" id="bar"></div><span class="num" id="hpNum"></span></div>
+      <div class="quote" id="quote"></div>
+      <div class="arena" id="arena"><img class="spr" id="bossImg" alt=""><div class="clear hide" id="clear"><span class="ac" data-px="STAGE CLEAR" data-u="5"></span><div class="t">已讀不回怪，被打倒了！</div></div></div>
+      <div class="bfoot"><img class="spr gen" id="bossGen" data-res="40" style="width:120px" alt=""><div class="say" id="bossSay"></div></div>
+      <button class="pb" id="atk">攻擊！</button>
+      <div style="height:12px;flex:none"></div>
+    </section>
+
+    <!-- 5. CONTINUE? -->
+    <section class="scr" id="continue">
+      <div class="cont" data-px="CONTINUE?" data-u="6"></div>
+      <h2 class="h">繼續玩下一年嗎？</h2>
+      <div class="fl"></div>
+      <div class="cd" id="cd"></div>
+      <div class="fl"></div>
+      <div class="dlg ring port"><img class="spr gen pt" id="ctPt" data-res="56" data-crop="2" alt=""><div class="txt" id="ctTxt"></div></div>
+      <div class="btns"><button class="pb yes" id="yes"><span data-px="YES" data-u="5"></span></button><button class="pb nob" id="noBtn"><span id="noLab" data-px="NO" data-u="5"></span></button></div>
+      <div style="height:12px;flex:none"></div>
+    </section>
+
+    <!-- 6. HIGH SCORE -->
+    <section class="scr" id="score">
+      <div class="hs" data-px="HIGH SCORE" data-u="4"></div>
+      <img class="spr heartbig" id="bigHeart" alt="">
+      <div class="rec">我們的最高紀錄</div>
+      <div class="days"><span id="daysN"></span><span class="d">天</span></div>
+      <div class="rank">排行榜第一名：<b>妳和他</b><br><span class="m">（參賽者只有你們）</span></div>
+      <div class="fl"></div>
+      <button class="pb ac" id="toCredits">看片尾 <span data-px="▶" data-u="3"></span></button>
+      <div style="height:12px;flex:none"></div>
+    </section>
+
+    <!-- 7. credits roll: his message -->
+    <section class="scr" id="credits">
+      <div class="roll" id="roll"><div class="rollin" id="rollin">
+        <span data-px="STAFF" data-u="4" style="color:var(--ac)"></span>
+        <div class="staff">
+          <div class="r">主演</div><div class="n">妳</div>
+          <div class="r">製作</div><div class="n">他</div>
+          <div class="r">遊戲設計</div><div class="n">他的 AI</div>
+          <div class="r">特別感謝</div><div class="n">巷口滷肉飯</div>
+        </div>
+        <div style="height:120px"></div>
+        <div class="msg" id="msg">
+          <span class="lab" data-px="MESSAGE" data-u="4"></span>
+          <p>謝謝妳跟我組隊一整年。</p>
+          <p>說愛妳會卡，吵架會輸，</p>
+          <p>但妳的訊息，我一定<em>秒回</em>。</p>
+          <p>下一年，也請多指教。</p>
+          <p class="sig">—— 他</p>
+        </div>
+      </div></div>
+      <div style="height:18px;flex:none"></div>
+      <button class="pb ac hide" id="toGift">領取通關獎勵 <span data-px="▶" data-u="3"></span></button>
+      <div style="height:12px;flex:none"></div>
+    </section>
+
+    <!-- 8. the reward -->
+    <section class="scr" id="gift">
+      <div class="rw" data-px="REWARD" data-u="4"></div>
+      <h2 class="h">通關獎勵</h2>
+      <div class="gstage">
+        <div class="gbox shake" id="gbox"><img class="spr" id="lid" alt=""><img class="spr" id="box" alt=""><div id="giftHint" class="blink">點開禮物</div></div>
+        <div class="tk ring hide" id="tk">
+          <div class="tl"><h3 class="h">約會券</h3><span data-px="×1" data-u="5"></span></div>
+          <div class="when">這週六晚上 7 點</div>
+          <div class="what">先去夾娃娃，<br>再吃巷口那家滷肉飯。</div>
+          <div class="cut"></div>
+          <div class="deal">他買單，妳負責贏。</div>
+        </div>
+      </div>
+      <div id="shareNote"></div>
+      <button class="pb hide" id="share">傳給閨蜜炫耀一下 💅</button>
+      <div style="height:12px;flex:none"></div>
+    </section>
+  </div>
+
+  <div class="made"><span data-px="MADE WITH" data-u="2"></span><span class="b" data-px="ATTUNELY" data-u="2"></span></div>
+  <div class="scan"></div><div class="flash" id="flash"></div>
+  <div class="wipe" id="wipe"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<canvas id="fx"></canvas>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const QS = new URLSearchParams(location.search), STILL = QS.has('still'), DEMO = QS.get('demo');
+if (STILL) document.documentElement.classList.add('still');
+const wait = ms => STILL ? Promise.resolve() : new Promise(r => setTimeout(r, ms));   // ?still: everything lands at once
+const rnd = (a, b) => a + Math.random() * (b - a);
+const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+// ---------- a 5×7 bitmap font for digits and Latin (drawn as crisp SVG) ----------
+const F = {
+  '0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],
+  '2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11111','00010','00100','00010','00001','10001','01110'],
+  '4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],
+  '6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],
+  '8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100'],
+  'A':['01110','10001','10001','11111','10001','10001','10001'],'B':['11110','10001','10001','11110','10001','10001','11110'],
+  'C':['01110','10001','10000','10000','10000','10001','01110'],'D':['11100','10010','10001','10001','10001','10010','11100'],
+  'E':['11111','10000','10000','11110','10000','10000','11111'],'F':['11111','10000','10000','11110','10000','10000','10000'],
+  'G':['01110','10001','10000','10111','10001','10001','01111'],'H':['10001','10001','10001','11111','10001','10001','10001'],
+  'I':['01110','00100','00100','00100','00100','00100','01110'],'J':['00111','00010','00010','00010','00010','10010','01100'],
+  'K':['10001','10010','10100','11000','10100','10010','10001'],'L':['10000','10000','10000','10000','10000','10000','11111'],
+  'M':['10001','11011','10101','10101','10001','10001','10001'],'N':['10001','10001','11001','10101','10011','10001','10001'],
+  'O':['01110','10001','10001','10001','10001','10001','01110'],'P':['11110','10001','10001','11110','10000','10000','10000'],
+  'Q':['01110','10001','10001','10001','10101','10010','01101'],'R':['11110','10001','10001','11110','10100','10010','10001'],
+  'S':['01111','10000','10000','01110','00001','00001','11110'],'T':['11111','00100','00100','00100','00100','00100','00100'],
+  'U':['10001','10001','10001','10001','10001','10001','01110'],'V':['10001','10001','10001','10001','10001','01010','00100'],
+  'W':['10001','10001','10001','10101','10101','10101','01010'],'X':['10001','10001','01010','00100','01010','10001','10001'],
+  'Y':['10001','10001','10001','01010','00100','00100','00100'],'Z':['11111','00001','00010','00100','01000','10000','11111'],
+  '!':['00100','00100','00100','00100','00100','00000','00100'],'?':['01110','10001','00001','00010','00100','00000','00100'],
+  '.':['00000','00000','00000','00000','00000','01100','01100'],':':['00000','01100','01100','00000','01100','01100','00000'],
+  '-':['00000','00000','00000','11111','00000','00000','00000'],'+':['00000','00100','00100','11111','00100','00100','00000'],
+  '/':['00001','00010','00010','00100','01000','01000','10000'],'×':['00000','10001','01010','00100','01010','10001','00000'],
+  '▶':['01000','01100','01110','01111','01110','01100','01000'],'▼':['00000','11111','11111','01110','01110','00100','00000'],
+  'Ø':['01111','10011','10101','10101','10101','11001','11110'],'#':['01010','11111','01010','01010','01010','11111','01010'],
+  ' ':['00000','00000','00000','00000','00000','00000','00000']
+};
+function px(text, u = 3, bold = u >= 7) {   // big numbers get a double-width stroke so they stay chunky, not spindly
+  let d = '', x = 0; const bw = bold ? 2 : 1;
+  for (const ch of String(text).toUpperCase()) { (F[ch] || F[' ']).forEach((row, y) => { for (let i = 0; i < 5; i++) if (row[i] === '1') d += `M${x + i} ${y}h${bw}v1h-${bw}z`; }); x += bold ? 7 : 6; }
+  const w = Math.max(1, x - 1);
+  return `<svg class="px" width="${w * u}" height="${7 * u}" viewBox="0 0 ${w} 7" role="img" aria-label="${text}"><path d="${d}" fill="currentColor"/></svg>`;
+}
+const setPx = (el, t, u) => { el.innerHTML = px(t, u ?? +(el.dataset.u || 3)); };
+$$('[data-px]').forEach(el => setPx(el, el.dataset.px));
+
+// ---------- pixel grids → crisp sprites (white sticker ring, like the cast) ----------
+function gridURL(rows, pal, ring) {
+  const h = rows.length, w = Math.max(...rows.map(r => r.length)), P = ring ? 1 : 0;
+  const c = document.createElement('canvas'); c.width = w + 2 * P; c.height = h + 2 * P; const g = c.getContext('2d');
+  const at = (x, y) => y >= 0 && y < h && x >= 0 && x < w && rows[y][x] && rows[y][x] !== '.';
+  if (ring) { g.fillStyle = ring; for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) { if (at(x, y)) continue; let n = false; for (let dy = -1; dy <= 1 && !n; dy++) for (let dx = -1; dx <= 1; dx++) if (at(x + dx, y + dy)) { n = true; break; } if (n) g.fillRect(x + P, y + P, 1, 1); } }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (at(x, y)) { g.fillStyle = pal[rows[y][x]]; g.fillRect(x + P, y + P, 1, 1); }
+  return { url: c.toDataURL(), w: c.width, h: c.height, c };
+}
+const useGrid = (img, G, u) => { img.src = G.url; img.style.width = G.w * u + 'px'; img.style.height = G.h * u + 'px'; };
+const HEART = ['..XXX...XXX..', '.XXXXX.XXXXX.', 'XXWWXXXXXXXXX', 'XXWXXXXXXXXXX', 'XXXXXXXXXXXXX', 'XXXXXXXXXXXDX', '.XXXXXXXXXDX.', '..XXXXXXXDX..', '...XXXXXDX...', '....XXXXX....', '.....XXX.....', '......X......'];
+const HEART_EMPTY = HEART.map((r, y) => [...r].map((c, x) => { if (c === '.') return '.'; const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const q = HEART[y + dy]?.[x + dx]; return !q || q === '.'; }); return n ? 'G' : '.'; }).join(''));
+const HP = { X: '#FF4F9A', W: '#FFFFFF', D: '#D3397E', G: '#5B5B7A' };
+const gHeart = gridURL(HEART, HP, '#FFFFFF'), gHeartEmpty = gridURL(HEART_EMPTY, HP), gHeartBare = gridURL(HEART, HP);
+const gLock = gridURL(['..XXX..', '.X...X.', '.X...X.', 'XXXXXXX', 'XXX.XXX', 'XXX.XXX', 'XXXXXXX'], { X: '#6E6E8E' });
+const gCoin = gridURL(['..AAAA..', '.AAAAAA.', 'AAAADAAA', 'AAAADAAA', 'AAAADAAA', 'AAAADAAA', '.AAAAAA.', '..AAAA..'], { A: '#EEFF2D', D: '#A9B600' }, '#141414');
+
+// the boss: 已讀不回怪, a speech bubble that side-eyes you and types "…" forever
+function bossGrid(frame = 0, flash = false) {
+  const W = 34, H = 28, m = [...Array(H)].map(() => Array(W).fill('.')), set = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) m[y][x] = c; };
+  for (let y = 0; y < 6; y++) { const hw = Math.floor(y * .5); for (const cx of [9, 24]) for (let x = cx - hw; x <= cx + hw; x++) set(x, y, 'H'); }
+  for (let y = 5; y <= 23; y++) for (let x = 2; x <= 31; x++) { const dx = Math.max(8 - x, 0, x - 25), dy = Math.max(11 - y, 0, y - 17); if (dx * dx + dy * dy <= 36.5) set(x, y, (y >= 21 || x >= 29) ? 'S' : 'B'); }
+  [[7, 12], [6, 10], [5, 8], [4, 6]].forEach(([a, b], i) => { for (let x = a; x <= b; x++) set(x, 24 + i, 'S'); });
+  for (const ex of [8, 20]) {
+    for (let y = 12; y <= 14; y++) for (let x = ex; x <= ex + 5; x++) { if (y === 14 && (x === ex || x === ex + 5)) continue; set(x, y, 'W'); }
+    for (let x = ex; x <= ex + 5; x++) set(x, 11, 'K');
+    set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex, 13, 'K'); set(ex + 1, 13, 'K');
+  }
+  [[7, 7], [8, 7], [9, 8], [10, 8], [11, 9], [12, 9]].forEach(([x, y]) => { set(x, y, 'K'); set(33 - x, y, 'K'); });
+  [10, 16, 22].forEach((x, i) => { const y = 17 - (i === frame ? 1 : 0); set(x, y, 'W'); set(x + 1, y, 'W'); set(x, y + 1, 'W'); set(x + 1, y + 1, 'W'); });
+  for (let y = 7; y <= 8; y++) for (let x = 5; x <= 6; x++) set(x, y + 2, 'L');   // a little shine
+  const pal = flash ? { H: '#fff', B: '#fff', S: '#fff', K: '#fff', W: '#fff', L: '#fff' } : { H: '#FF4F9A', B: '#7A5CFF', S: '#5A3DDB', K: '#141414', W: '#FFFFFF', L: '#A792FF' };
+  return gridURL(m.map(r => r.join('')), pal, '#FFFFFF');
+}
+const BOSS = [0, 1, 2].map(f => bossGrid(f)), BOSS_FLASH = bossGrid(0, true);
+const gLid = gridURL(['........AAA......AAA........', '.......AAAAA....AAAAA.......', '.......AAAAAA..AAAAAA.......', '........AAAAAAAAAAAA........', '...........AAAAAA...........',
+  'PPPPPPPPPPPPAAAAPPPPPPPPPPPP', 'PPPPPPPPPPPPAAAAPPPPPPPPPPPP', 'PPPPPPPPPPPPAAAAPPPPPPPPPPPP', 'PPPPPPPPPPPPAAAAPPPPPPPPPPPP', 'DDDDDDDDDDDDCCCCDDDDDDDDDDDD'], { A: '#EEFF2D', C: '#B9C800', P: '#FF4F9A', D: '#D3397E' }, '#FFFFFF');
+const gBox = gridURL([...Array(16)].map((_, y) => '.' + [...Array(24)].map((_, x) => (x >= 10 && x <= 13) ? (y > 13 ? 'C' : 'A') : (y > 13 || x > 21 ? 'S' : 'B')).join('') + '.'), { A: '#EEFF2D', C: '#B9C800', B: '#3D4BFF', S: '#2A33C9' }, '#FFFFFF');
+
+// ---------- the General, pixelated from the cast's pose art ----------
+const PAL = [[20, 20, 20], [255, 255, 255], [255, 130, 0], [31, 43, 255], [255, 79, 154], [238, 255, 45], [153, 237, 255]];
+const IMG = {}, SPR = {};
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+function spriteURL(pose, res) {
+  const k = pose + '@' + res; if (SPR[k]) return SPR[k];
+  const im = IMG[pose]; if (!im) return '';
+  const W = im.naturalWidth, H = im.naturalHeight, s = document.createElement('canvas'); s.width = W; s.height = H;
+  const sg = s.getContext('2d'); sg.drawImage(im, 0, 0);
+  const rh = Math.round(H * res / W), c = document.createElement('canvas'); c.width = res; c.height = rh; const g = c.getContext('2d');
+  let data; try { data = sg.getImageData(0, 0, W, H).data; } catch (e) { g.drawImage(im, 0, 0, res, rh); return SPR[k] = c.toDataURL(); }
+  const out = g.createImageData(res, rh);
+  for (let ty = 0; ty < rh; ty++) for (let tx = 0; tx < res; tx++) {
+    const x0 = Math.floor(tx * W / res), x1 = Math.max(x0 + 1, Math.floor((tx + 1) * W / res)), y0 = Math.floor(ty * H / rh), y1 = Math.max(y0 + 1, Math.floor((ty + 1) * H / rh));
+    const cnt = new Array(PAL.length).fill(0); let op = 0, n = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      n++; const i = (y * W + x) * 4; if (data[i + 3] < 128) continue; op++;
+      let bi = 0, bd = 1e9; for (let p = 0; p < PAL.length; p++) { const d = (data[i] - PAL[p][0]) ** 2 + (data[i + 1] - PAL[p][1]) ** 2 + (data[i + 2] - PAL[p][2]) ** 2; if (d < bd) { bd = d; bi = p; } }
+      cnt[bi] += bi === 0 ? 1.5 : 1;   // dark features (eyes, brows) survive the downscale
+    }
+    if (op < n * .5) continue;
+    let best = 0; for (let p = 1; p < PAL.length; p++) if (cnt[p] > cnt[best]) best = p;
+    out.data.set([...PAL[best], 255], (ty * res + tx) * 4);
+  }
+  // clean-up for a dark screen: the drop shadow (dark pixels reachable from outside) goes, and so do stray specks
+  const A = out.data, N = res * rh, idx = (x, y) => y * res + x, dark = i => A[i * 4 + 3] && A[i * 4] === 20, empty = i => !A[i * 4 + 3];
+  const seen = new Uint8Array(N), st = [];
+  for (let x = 0; x < res; x++) st.push(idx(x, 0), idx(x, rh - 1)); for (let y = 0; y < rh; y++) st.push(idx(0, y), idx(res - 1, y));
+  while (st.length) { const i = st.pop(); if (seen[i] || !(empty(i) || dark(i))) continue; seen[i] = 1; if (dark(i)) A[i * 4 + 3] = 0; const x = i % res, y = (i / res) | 0; if (x > 0) st.push(i - 1); if (x < res - 1) st.push(i + 1); if (y > 0) st.push(i - res); if (y < rh - 1) st.push(i + res); }
+  const lab = new Int32Array(N).fill(-1);
+  for (let s = 0; s < N; s++) { if (empty(s) || lab[s] >= 0) continue; const comp = [], q = [s]; lab[s] = s;
+    while (q.length) { const i = q.pop(); comp.push(i); const x = i % res, y = (i / res) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= res || Y >= rh) continue; const j = idx(X, Y); if (!empty(j) && lab[j] < 0) { lab[j] = s; q.push(j); } } }
+    if (comp.length < res * .5) comp.forEach(i => A[i * 4 + 3] = 0); }
+  g.putImageData(out, 0, 0); return SPR[k] = c.toDataURL();
+}
+const setPose = (el, p) => { el.dataset.pose = p; const u = spriteURL(p, +el.dataset.res); if (!el.dataset.crop) { el.src = u; return; } const k = 'crop:' + p + el.dataset.res; if (!SPR[k]) SPR[k] = cropURL(u); SPR[k].then(r => { if (el.dataset.pose !== p) return; el.src = r.url; el.style.width = r.w * el.dataset.crop + 'px'; }); };
+// portraits: trim the empty margin so the face fills the frame
+async function cropURL(u) { const im = await loadImg(u), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const q = c.getContext('2d'); q.drawImage(im, 0, 0); const d = q.getImageData(0, 0, c.width, c.height).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } if (x1 < 0) return { url: u, w: c.width }; const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); return { url: o.toDataURL(), w: o.width }; }
+const hop = el => { el.classList.remove('bob'); restart(el, 'jump'); clearTimeout(el._j); el._j = setTimeout(() => { el.classList.remove('jump'); if (el.classList.contains('big')) el.classList.add('bob'); }, 1600); };
+const hurt = el => { restart(el, 'hurt'); setTimeout(() => el.classList.remove('hurt'), 700); };
+
+// ---------- HUD ----------
+let score = 0, credit = 0;
+function hud() { setPx($('#hudScore'), String(score).padStart(6, '0'), 2); setPx($('#hudCredit'), String(credit).padStart(2, '0'), 2); }
+function addScore(n) { const from = score; score += n; if (STILL) return hud(); const t0 = performance.now(); (function f(now) { const k = Math.min(1, (now - t0) / 500); setPx($('#hudScore'), String(Math.round(from + n * k)).padStart(6, '0'), 2); if (k < 1) requestAnimationFrame(f); })(t0); }
+
+// ---------- motion helpers ----------
+const cab = $('#cab'), stage = $('#stage');
+function flash(o = .35) { if (STILL) return; $('#flash').animate([{ opacity: o }, { opacity: 0 }], { duration: 220, easing: 'ease-out' }); }
+function shake() { if (STILL) return; stage.animate([{ transform: 'translate(-7px,3px)' }, { transform: 'translate(6px,-3px)' }, { transform: 'translate(-4px,1px)' }, { transform: 'translate(3px,0)' }, { transform: 'none' }], { duration: 300, easing: 'steps(5)' }); }
+function emo(ch, x, y, size = 150, o = {}) {
+  const e = document.createElement('div'); e.className = 'emo'; e.textContent = ch; e.style.fontSize = size + 'px'; document.body.appendChild(e);
+  const r0 = o.rot ?? rnd(-16, 16), dx = o.dx ?? rnd(-40, 40), dy = o.dy ?? -rnd(60, 140), T = o.dur ?? 1500;
+  const at = (sx, sy, sc, rot, op) => ({ transform: `translate(${x - size / 2 + sx}px,${y - size / 2 + sy}px) scale(${sc}) rotate(${rot}deg)`, opacity: op });
+  const a = e.animate([at(0, 0, 0, r0 - 30, 1), at(dx * .15, dy * .1, 1.3, r0 + 8, 1), at(dx * .3, dy * .25, .95, r0 - 4, 1), at(dx * .5, dy * .45, 1.05, r0, 1), at(dx, dy, .9, r0 + 6, 0)],
+    { duration: T, easing: 'cubic-bezier(.2,.9,.3,1)', delay: o.delay || 0, fill: 'both' });
+  if (STILL) { if (o.wave && QS.has('wave')) { a.currentTime = (o.delay || 0) + T * .42; a.pause(); } else e.remove(); } else a.onfinish = () => e.remove();
+}
+function emoWave(chars, n = 14) {
+  for (let i = 0; i < n; i++) { const x = rnd(innerWidth * .04, innerWidth * .96), size = rnd(100, 230);
+    emo(chars[i % chars.length], x, innerHeight + size * .3, size, { dy: -rnd(innerHeight * .55, innerHeight * .98), dx: rnd(-80, 80), dur: rnd(1800, 2700), delay: i * 65, wave: 1 }); }
+}
+const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function plus(text, x, y) { if (STILL) return; const d = document.createElement('div'); d.className = 'plus'; d.innerHTML = px(text, 5); document.body.appendChild(d); const w = d.offsetWidth;
+  d.animate([{ transform: `translate(${x - w / 2}px,${y}px) scale(.6)`, opacity: 0 }, { transform: `translate(${x - w / 2}px,${y - 40}px) scale(1.15)`, opacity: 1, offset: .25 }, { transform: `translate(${x - w / 2}px,${y - 110}px) scale(1)`, opacity: 0 }], { duration: 1100, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).onfinish = () => d.remove(); }
+function coinTo(fromX, fromY) {
+  if (STILL) return Promise.resolve();
+  const c = document.createElement('img'); c.className = 'coin spr'; c.src = gCoin.url; c.style.width = gCoin.w * 5 + 'px'; document.body.appendChild(c);
+  const [tx, ty] = center($('#hudCredit')), s = gCoin.w * 5 / 2;
+  const a = c.animate([{ transform: `translate(${fromX - s}px,${fromY - s}px) scaleX(1)` }, { transform: `translate(${(fromX + tx) / 2 - s}px,${Math.min(fromY, ty) - 90 - s}px) scaleX(-1)`, offset: .5 }, { transform: `translate(${tx - s}px,${ty - s}px) scale(.5)` }], { duration: 620, easing: 'cubic-bezier(.4,0,.3,1)' });
+  return new Promise(r => a.onfinish = () => { c.remove(); restart($('#hudCredit'), 'pop'); r(); });
+}
+// a tap anywhere throws four pixel sparks
+addEventListener('pointerdown', e => { if (STILL) return; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy], i) => { const s = document.createElement('div'); s.className = 'spark'; s.style.background = ['#EEFF2D', '#FF4F9A', '#FF8200', '#fff'][i]; document.body.appendChild(s);
+  s.animate([{ transform: `translate(${e.clientX - 3}px,${e.clientY - 3}px)` }, { transform: `translate(${e.clientX - 3 + dx * 34}px,${e.clientY - 3 + dy * 34}px)`, opacity: 0 }], { duration: 380, easing: 'steps(4)' }).onfinish = () => s.remove(); }); });
+
+// pixel confetti + exploding sprites
+const fxc = $('#fx'), g = fxc.getContext('2d'); let parts = [], running = false;
+const size = () => { fxc.width = innerWidth * devicePixelRatio; fxc.height = innerHeight * devicePixelRatio; }; size(); addEventListener('resize', size);
+const COL = ['#FF4F9A', '#EEFF2D', '#FF8200', '#3D4BFF', '#FFFFFF'];
+function run() { if (!running && !STILL) { running = true; lastT = 0; requestAnimationFrame(draw); } }
+function burst(x, y, n = 110, up = 1) { for (let i = 0; i < n; i++) { const a = up ? rnd(-Math.PI, 0) : rnd(0, Math.PI * 2), v = rnd(5, 15); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (up ? rnd(2, 6) : 0), s: [6, 8, 10][i % 3], c: COL[i % COL.length], life: 1, heart: i % 14 === 0 }); } run(); }
+function shatter(img, u) {   // the sprite's own pixels fly apart
+  const r = img.getBoundingClientRect(), c = document.createElement('canvas'), im = new Image(); im.src = img.src;
+  c.width = im.naturalWidth || 36; c.height = im.naturalHeight || 30; const q = c.getContext('2d'); q.drawImage(im, 0, 0); let d; try { d = q.getImageData(0, 0, c.width, c.height).data; } catch (e) { return; }
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const i = (y * c.width + x) * 4; if (d[i + 3] < 128 || Math.random() < .35) continue;
+    const X = r.left + x * u + u / 2, Y = r.top + y * u + u / 2, a = Math.atan2(Y - cy, X - cx), v = rnd(4, 13);
+    parts.push({ x: X, y: Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rnd(3, 7), s: u, c: `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`, life: 1 }); }
+  run();
+}
+let lastT = 0;
+const heartSprite = (() => { const c = document.createElement('canvas'); c.width = 39; c.height = 36; const q = c.getContext('2d'); q.fillStyle = '#FF4F9A'; HEART.forEach((row, y) => [...row].forEach((b, x) => b !== '.' && q.fillRect(x * 3, y * 3, 3, 3))); return c; })();
+function draw(now) {   // time-based, so a slow frame never leaves confetti hanging; capped so it stays at 60 fps
+  const D = devicePixelRatio, k = Math.min(3, lastT ? (now - lastT) / 16.7 : 1); lastT = now;
+  g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+  if (parts.length > 700) parts.splice(0, parts.length - 700);
+  parts = parts.filter(p => p.y < innerHeight + 40 && p.life > 0);
+  for (const p of parts) { p.vy += .42 * k; p.vx *= Math.pow(.985, k); p.x += p.vx * k; p.y += p.vy * k; if (p.vy > 0) p.life -= .01 * k; g.globalAlpha = Math.max(0, p.life);
+    if (p.heart) g.drawImage(heartSprite, Math.round(p.x) - 19, Math.round(p.y) - 18);
+    else { g.fillStyle = p.c; g.fillRect(Math.round(p.x - p.s / 2), Math.round(p.y - p.s / 2), p.s, p.s); } }
+  g.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(draw); else { running = false; lastT = 0; g.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+// typewriter: every character is laid out from the start, so nothing reflows while it types
+function type(el, text, sp = 46) {
+  el.classList.add('tw'); el.innerHTML = ''; clearTimeout(el._t); el._skip = 0;
+  const spans = []; for (const ch of text) { if (ch === '\n') { el.appendChild(document.createElement('br')); continue; } const s = document.createElement('span'); s.textContent = ch; el.appendChild(s); spans.push(s); }
+  if (STILL) { spans.forEach(s => s.classList.add('v')); return Promise.resolve(); }
+  return new Promise(res => { let i = 0; const tick = () => { if (el._skip) { spans.forEach(s => s.classList.add('v')); el._skip = 0; return res(); } if (i < spans.length) { spans[i++].classList.add('v'); el._t = setTimeout(tick, sp); } else res(); }; tick(); });
+}
+const tapOrWait = (el, ms) => new Promise(r => { const t = setTimeout(done, ms); function done() { clearTimeout(t); el.removeEventListener('click', done); r(); } el.addEventListener('click', done); });
+
+// screen changes: a 12-bar pixel wipe
+let cur = 'title';
+function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); cur = id; }
+async function go(id, before) {
+  if (STILL) { before && before(); return show(id); }
+  const bars = $$('#wipe i');
+  bars.forEach((b, i) => b.animate([{ transform: 'scaleX(0)', transformOrigin: 'left' }, { transform: 'scaleX(1)', transformOrigin: 'left' }], { duration: 170, delay: i * 14, easing: 'steps(4)', fill: 'forwards' }));
+  await wait(170 + 12 * 14 + 30); before && before(); show(id);
+  bars.forEach((b, i) => b.animate([{ transform: 'scaleX(1)', transformOrigin: 'right' }, { transform: 'scaleX(0)', transformOrigin: 'right' }], { duration: 170, delay: i * 14, easing: 'steps(4)', fill: 'forwards' }));
+}
+
+// ---------- 0. INSERT COIN ----------
+let started = false;
+async function insertCoin() {
+  if (started || cur !== 'title') return; started = true;
+  const [x, y] = center($('#title .ins'));
+  setPose($('#titleSpr'), 'surprised'); hop($('#titleSpr')); flash(.25);
+  await coinTo(x, y); credit = 1; hud(); burst(...center($('#hudCredit')), 30, 0);
+  await wait(380); await go('intro'); runIntro();
+}
+$('#title').addEventListener('click', insertCoin);
+addEventListener('keydown', e => { if (cur === 'title') insertCoin(); else if ((e.key === ' ' || e.key === 'Enter') && cur === 'intro') $('#introDlg').click(); });
+
+// ---------- 1. his AI says hi ----------
+const INTRO = ['嗨，我是他的 AI。', '他熬夜做了一款遊戲，\n主角是妳。', '全世界只有這一台，\n今天只開放給妳玩。'];
+async function runIntro() {
+  const t = $('#introTxt'), spr = $('#introSpr'), dlg = $('#introDlg');
+  dlg.onclick = () => { t._skip = 1; };
+  for (let i = 0; i < INTRO.length; i++) {
+    setPose(spr, ['happy', 'thinking', 'happy'][i]); if (i !== 1) hop(spr);
+    if (STILL && i < INTRO.length - 1) continue;
+    await type(t, INTRO[i]);
+    if (i < INTRO.length - 1) await tapOrWait(dlg, 1500);
+  }
+  $('#introGo').classList.remove('hide'); restart($('#introGo'), 'pop');
+}
+$('#introGo').onclick = async () => { await go('levels', renderLevels); talkLevels(); };
+
+// ---------- 2. levels: one year of memories ----------
+const MEM = [
+  { n: '1-1', name: '第一次見面', emo: '☕', line: '妳遲到二十分鐘，\n他說他也剛到。', sub: '（其實他早到了半小時）' },
+  { n: '1-2', name: '第一次吵架', emo: '🍚', line: '為了晚餐吃什麼，\n吵了一個小時。', sub: '（最後吃滷肉飯，吃完就和好了）' },
+  { n: '1-3', name: '第一次說愛妳', emo: '🫠', line: '他練了一整晚，\n開口變成「我…妳…嗯」', sub: '（妳還是聽懂了）' },
+];
+const LVTALK = ['每段回憶裡，\n都藏了一顆愛心。', '下一關，\n有點刺激喔。', '這關他最怕，\n講到還會臉紅。', '愛心集滿了。\n魔王……出現了。'];
+let cleared = 0, justCleared = -1;
+function renderLevels() {
+  const box = $('#lvs'); box.innerHTML = '';
+  MEM.forEach((m, i) => {
+    const b = document.createElement('button'), st = i < cleared ? 'done' : i === cleared ? 'cur' : 'lock';
+    b.className = 'lv ring ' + st; b.innerHTML = `<span class="no">${px(m.n, 3)}</span><span class="nm">${m.name}</span><span class="ic"></span>`;
+    const ic = document.createElement('img'); ic.className = 'spr' + (i === justCleared ? ' got' : ''); useGrid(ic, i < cleared ? gHeart : gHeartEmpty, i < cleared ? 3 : 3); b.querySelector('.ic').appendChild(ic);
+    if (st === 'cur') b.onclick = () => openMemory(i);
+    box.appendChild(b);
+  });
+  const b = document.createElement('button'), open = cleared >= MEM.length;
+  b.className = 'lv ring boss ' + (open ? 'cur' : 'lock'); b.innerHTML = `<span class="no">${px('1-4', 3)}</span><span class="nm">${open ? '魔王：已讀不回怪' : '魔王：？？？'}</span><span class="ic"></span>`;
+  const ic = document.createElement('img'); ic.className = 'spr'; useGrid(ic, open ? BOSS[0] : gLock, open ? 1 : 4); b.querySelector('.ic').appendChild(ic);
+  if (open) b.onclick = () => go('boss', bossInit);
+  box.appendChild(b);
+  justCleared = -1;
+}
+function talkLevels() { const p = $('#lvPt'); setPose(p, cleared >= MEM.length ? 'surprised' : cleared === 2 ? 'thinking' : 'happy'); type($('#lvTxt'), LVTALK[cleared]); }
+
+// ---------- 3. a memory: tap the heart ----------
+let memI = 0, memState = 'idle';
+function memInit(i) {
+  memI = i; memState = 'heart'; const m = MEM[i];
+  setPx($('#memNo'), m.n, 4); $('#memName').textContent = m.name;
+  useGrid($('#memHeart'), gHeart, 10); $('#memHeart').classList.remove('hide');
+  $('#memEmo').classList.add('hide'); $('#memEmo').textContent = m.emo;
+  $('#memLine').textContent = ''; $('#memSub').textContent = ''; $('#memHint').textContent = '點愛心';
+}
+function openMemory(i) { go('memory', () => memInit(i)); }
+async function collect() {
+  if (memState !== 'heart') return; memState = 'reading'; const m = MEM[memI];
+  const h = $('#memHeart'), [x, y] = center(h);
+  shatter(h, 10); h.classList.add('hide'); flash(.2);
+  const e = $('#memEmo'); e.classList.remove('hide'); restart(e, 'pop');
+  emo(m.emo, x, y, 200, { dy: -260, dur: 1700 }); plus('+100', x, y - 70); addScore(100);
+  $('#memHint').textContent = '';
+  await type($('#memLine'), m.line, 52); await wait(STILL ? 0 : 250); await type($('#memSub'), m.sub, 52);
+  $('#memHint').textContent = '點一下繼續'; memState = 'done';
+}
+$('#memHeart').onclick = e => { e.stopPropagation(); collect(); };
+$('#memory').addEventListener('click', () => {
+  if (memState === 'reading') { $('#memLine')._skip = 1; $('#memSub')._skip = 1; return; }
+  if (memState !== 'done') return; memState = 'idle';
+  cleared = Math.max(cleared, memI + 1); justCleared = memI;
+  go('levels', renderLevels).then(talkLevels);
+});
+
+// ---------- 4. boss: 已讀不回怪 ----------
+const HPMAX = 1000, SKILL = ['撒嬌', '狂傳貼圖', '一直戳他', '說想你', '傳自拍', '早安晚安', '打電話'];
+let hp = HPMAX, hits = 0, dead = false, bossFrame = 0, lastHit = -1e9;
+const bossImg = $('#bossImg'), bossGen = $('#bossGen');
+function bossInit() {
+  hp = HPMAX; hits = 0; dead = false;
+  $('#bar').innerHTML = '<i></i>'.repeat(20); hpRender();
+  useGrid(bossImg, BOSS[0], 6); bossImg.classList.remove('hide'); $('#clear').classList.add('hide');
+  $('#hpRow').classList.remove('hide'); $('#quote').textContent = '（已讀）';
+  setPose(bossGen, 'neutral'); $('#bossSay').innerHTML = '點魔王，<br>或按攻擊！';
+  $('#atk').textContent = '攻擊！'; $('#atk').onclick = attack;
+}
+function hpRender() { const on = Math.ceil(hp / HPMAX * 20); $$('#bar i').forEach((s, i) => s.classList.toggle('off', i >= on)); $('#bar').classList.toggle('low', hp <= 300); setPx($('#hpNum'), String(hp), 3); }
+setInterval(() => { if (cur !== 'boss' || dead || STILL || bossImg._f) return; bossFrame = (bossFrame + 1) % 3; bossImg.src = BOSS[bossFrame].url; }, 360);
+function quote() { const q = hp > 700 ? '（已讀）' : hp > 400 ? '我在忙啦……' : hp > 150 ? '好啦好啦，等一下回。' : '等等等等，我現在回！'; if ($('#quote').textContent !== q) { $('#quote').textContent = q; restart($('#quote'), 'pop'); } }
+function attack() {
+  const now = performance.now(); if (dead || cur !== 'boss' || now - lastHit < 110) return; lastHit = now;
+  hits++; const crit = hits % 4 === 0; let dmg = Math.round(rnd(105, 165)) * (crit ? 2 : 1); if (hp - dmg < 70) dmg = hp; hp = Math.max(0, hp - dmg);
+  restart(bossGen, 'lunge');
+  if (!STILL) { bossImg._f = 1; bossImg.src = BOSS_FLASH.url; } restart(bossImg, 'hit'); setTimeout(() => { bossImg._f = 0; if (!dead) bossImg.src = BOSS[bossFrame].url; }, 90);
+  const d = document.createElement('div'); d.className = 'dmg' + (crit ? ' crit' : ''); d.innerHTML = `<span>${crit ? '暴擊！' : ''}${SKILL[(hits - 1) % SKILL.length]}</span>${px(String(dmg), crit ? 9 : 7)}`;
+  $$('#arena .dmg').forEach(o => { o.getAnimations().forEach(a => a.cancel()); o.remove(); });   // one number at a time: never text over text
+  $('#arena').appendChild(d); const ox = (hits % 2 ? -1 : 1) * rnd(30, 80);
+  if (STILL) { d.style.transform = `translate(calc(-50% + ${ox}px),0px)`; } else d.animate([{ transform: `translate(calc(-50% + ${ox}px),40px) scale(.5)`, opacity: 0 }, { transform: `translate(calc(-50% + ${ox}px),0px) scale(1.15)`, opacity: 1, offset: .2 }, { transform: `translate(calc(-50% + ${ox}px),-10px) scale(1)`, opacity: 1, offset: .7 }, { transform: `translate(calc(-50% + ${ox}px),-30px) scale(1)`, opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }).onfinish = () => d.remove();
+  if (crit) { flash(.3); shake(); }
+  hpRender(); addScore(dmg); quote();
+  if (hp <= 0) return defeat();
+  if (hits === 3 || hits === 7) setTimeout(counter, 420);
+}
+bossImg.addEventListener('click', attack);
+async function counter() {   // the boss fires back a cold 已讀
+  if (dead || STILL) return;
+  const p = document.createElement('div'); p.className = 'proj'; p.textContent = '已讀'; document.body.appendChild(p);
+  const [bx, by] = center(bossImg), [gx, gy] = center(bossGen), w = p.offsetWidth / 2, h = p.offsetHeight / 2;
+  $('#quote').textContent = '已讀。';
+  await p.animate([{ transform: `translate(${bx - w}px,${by - h}px) scale(.4)` }, { transform: `translate(${(bx + gx) / 2 - w}px,${Math.min(by, gy) - 60 - h}px) scale(1.1)`, offset: .5 }, { transform: `translate(${gx - w}px,${gy - h}px) scale(1)` }], { duration: 480, easing: 'cubic-bezier(.4,0,.6,1)' }).finished;
+  p.remove(); setPose(bossGen, 'sad'); hurt(bossGen); $('#bossSay').innerHTML = '好痛！<br>他最怕這招。'; emo('💢', gx + 50, gy - 40, 110, { dy: -90, dur: 1000 });
+  await wait(900); if (!dead) { setPose(bossGen, 'neutral'); $('#bossSay').innerHTML = '妳繼續打，<br>我撐得住！'; }
+}
+async function defeat() {
+  dead = true; $('#atk').onclick = null;
+  await wait(STILL ? 0 : 160);
+  const [x, y] = center(bossImg);
+  shatter(bossImg, 6); bossImg.classList.add('hide'); flash(.4); shake();
+  emo('💥', x, y, 240, { dy: -120, dur: 1300 }); if (!STILL) setTimeout(() => emo('💖', x, y, 220, { dy: -220, dur: 1700 }), 260);
+  $('#hpRow').classList.add('hide'); $('#quote').textContent = '';
+  await wait(STILL ? 0 : 500);
+  $('#clear').classList.remove('hide'); restart($('#clear'), 'pop');
+  setPose(bossGen, 'happy'); hop(bossGen); burst(...center(bossGen), 80);
+  type($('#bossSay'), '他保證：\n今年訊息秒回。');
+  $('#atk').innerHTML = `下一步 ${px('▶', 3)}`; $('#atk').onclick = () => go('continue', contInit);
+}
+
+// ---------- 5. CONTINUE? — NO never ends the game ----------
+const QUIP = ['他又投了\n一枚代幣。', '再投一枚。\n他口袋全是代幣。', '「NO」壞掉了，\n正在維修中。', '代幣無限，\n他一年前就設好了。', '妳按幾次，\n他就投幾次。', '這台機台\n只有一個結局。'];
+let cd = 9, noN = 0, cdT = 0;
+function cdRender(pop) { setPx($('#cd'), String(cd), 20); if (pop) restart($('#cd'), 'tick'); }
+function cdStart() { clearInterval(cdT); if (STILL) return; cdT = setInterval(() => { if (cur !== 'continue') return clearInterval(cdT); cd--; if (cd < 0) { cd = 9; credit++; hud(); coinTo(innerWidth / 2, -40); setPose($('#ctPt'), 'happy'); type($('#ctTxt'), '時間到？\n不存在。\n他自動續關了。'); } cdRender(true); }, 1000); }
+function contInit() { cd = 9; noN = 0; cdRender(); setPose($('#ctPt'), 'neutral'); type($('#ctTxt'), '時間到之前，\n要選一個喔。'); $('#yes').style.flexGrow = 1.6; $('#noBtn').style.flexGrow = 1; cdStart(); }
+async function pressNo() {
+  noN++; if (!STILL) restart(cab, 'glitch');
+  const lab = $('#noLab'); if (!STILL) { const J = ['N0', 'Ø#', '?O', 'NØ']; for (const j of J) { setPx(lab, j, 5); await wait(45); } } setPx(lab, 'NO', 5);
+  cd = 9; cdRender(true); cdStart();
+  credit++; coinTo(...center($('#noBtn'))).then(hud); if (STILL) hud();
+  setPose($('#ctPt'), noN % 2 ? 'happy' : 'surprised'); hop($('#ctPt'));
+  type($('#ctTxt'), noN <= QUIP.length ? QUIP[noN - 1] : `第 ${noN + 1} 枚代幣，\n他完全不心痛。`);
+  $('#yes').style.flexGrow = Math.min(4, 1.6 + noN * .45);
+  { const [x, y] = center($('#noBtn')); emo(['🪙', '😏', '🔧', '♾️', '🪙', '😌'][(noN - 1) % 6], x, y - 30, 120, { dy: -120, dur: 1100 }); }
+}
+$('#noBtn').onclick = pressNo;
+$('#yes').onclick = async () => {
+  clearInterval(cdT); const [x, y] = center($('#yes'));
+  flash(.4); burst(x, y, 140); emoWave(['🏆', '💖', '✨', '🎮'], 18);
+  await wait(STILL ? 0 : 650); go('score', scoreInit);
+};
+
+// ---------- 6. HIGH SCORE ----------
+function scoreInit() {
+  useGrid($('#bigHeart'), gHeart, 12);
+  const n = $('#daysN'); setPx(n, '0', 10);
+  if (STILL) return setPx(n, '365', 10);
+  const t0 = performance.now() + 500; (function f(now) { const k = Math.max(0, Math.min(1, (now - t0) / 1400)), v = Math.round(365 * (1 - (1 - k) ** 3)); setPx(n, String(v), 10); if (k < 1) requestAnimationFrame(f); else { restart($('.days'), 'pop'); const [x, y] = center(n); emo('🏆', x, y - 40, 200, { dy: -200 }); burst(x, y, 70); } })(performance.now());
+}
+$('#toCredits').onclick = () => go('credits', rollInit);
+
+// ---------- 7. the credits roll, ending on his message ----------
+let rollA = null;
+function rollInit() {
+  $('#toGift').classList.add('hide');
+  const roll = $('#roll'), inn = $('#rollin'), msg = $('#msg');
+  const end = -(msg.offsetTop - (roll.clientHeight - msg.offsetHeight) / 2), start = roll.clientHeight;
+  rollA && rollA.cancel();
+  if (STILL) { inn.style.transform = `translateY(${end}px)`; $('#toGift').classList.remove('hide'); return; }
+  rollA = inn.animate([{ transform: `translateY(${start}px)` }, { transform: `translateY(${end}px)` }], { duration: (start - end) / 95 * 1000, easing: 'cubic-bezier(.25,.1,.25,1)', fill: 'forwards' });
+  rollA.onfinish = () => { $('#toGift').classList.remove('hide'); restart($('#toGift'), 'pop'); const r = msg.getBoundingClientRect(); emo('🥹', r.right - 40, r.top + 20, 130, { dy: -120 }); };
+}
+$('#roll').onclick = () => { if (rollA && rollA.playState === 'running') rollA.finish(); };
+$('#toGift').onclick = () => go('gift', giftInit);
+
+// ---------- 8. the reward ----------
+let opened = false;
+function giftInit() {
+  opened = false; useGrid($('#lid'), gLid, 6); useGrid($('#box'), gBox, 6);
+  $('#gbox').classList.remove('hide'); $('#gbox').classList.add('shake'); $('#tk').classList.add('hide'); $('#share').classList.add('hide'); $('#shareNote').textContent = '';
+}
+async function openGift() {
+  if (opened) return; opened = true; const gb = $('#gbox'); gb.classList.remove('shake');
+  const [x, y] = center($('#box'));
+  if (!STILL) await $('#lid').animate([{ transform: 'none' }, { transform: 'translate(40px,-160px) rotate(28deg)', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.3,0,.7,1)', fill: 'forwards' }).finished;
+  flash(.4); burst(x, y, 150); emoWave(['🎁', '💖', '✨', '🎟️'], 14); shake();
+  gb.classList.add('hide'); $('#tk').classList.remove('hide'); restart($('#tk'), 'pop');
+  await wait(STILL ? 0 : 900); $('#share').classList.remove('hide'); restart($('#share'), 'pop');
+}
+$('#gbox').onclick = openGift;
+$('#share').onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href.split('?')[0]); } catch (e) {}
+  const [x, y] = center($('#share')); burst(x, y, 120); emoWave(['💅', '💖', '🏆', '✨', '🎮'], 18);
+  $('#shareNote').textContent = '連結複製好了，去炫耀吧。'; restart($('#shareNote'), 'pop');
+};
+
+// ---------- boot + ?demo=<step> (for checking) ----------
+(async () => {
+  for (const p of ['neutral', 'happy', 'surprised', 'thinking', 'sad', 'celebrate']) IMG[p] = await loadImg(`../../shared/poses/spike-${p}.png`);
+  $$('.gen').forEach(el => setPose(el, 'neutral')); setPose($('#titleSpr'), 'happy'); hud();
+  if (!DEMO) return;
+  const d = DEMO; credit = 1; started = true; hud();
+  const S = { intro: 0, levels: 0, memory: 0, levels2: 2, boss: 3, bosshit: 3, clear: 3, continue: 3, no: 3, score: 3, credits: 3, gift: 3, open: 3, share: 3 };
+  cleared = S[d] ?? 0; if (cleared) score = cleared * 100; hud();
+  if (d === 'intro') { show('intro'); return runIntro(); }
+  if (d === 'levels' || d === 'levels2') { if (d === 'levels2') justCleared = 1; renderLevels(); show('levels'); return talkLevels(); }
+  if (d === 'memory') { memInit(0); show('memory'); await wait(400); return collect(); }
+  if (['boss', 'bosshit', 'clear'].includes(d)) { bossInit(); show('boss'); if (d === 'boss') return; await wait(500);
+    for (let i = 0; i < (d === 'bosshit' ? 4 : 30) && !dead; i++) { lastHit = -1e9; attack(); await wait(d === 'clear' ? 60 : 260); } return; }
+  score = 1640; hud();
+  if (d === 'continue' || d === 'no') { contInit(); show('continue'); if (d === 'no') for (let i = 0; i < 3; i++) { await wait(500); await pressNo(); } return; }
+  if (d === 'score') { show('score'); return scoreInit(); }
+  if (d === 'credits') { show('credits'); return rollInit(); }
+  if (['gift', 'open', 'share'].includes(d)) { giftInit(); show('gift'); if (d === 'gift') return; await wait(300); await openGift(); if (d === 'share') { await wait(STILL ? 0 : 900); $('#share').click(); } }
+})();
+</script>
+</body></html>
